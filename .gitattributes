@@ -1,0 +1,2 @@
+# Cấu hình bị băm vào manifest eval: giữ LF trên mọi máy để mã băm giống nhau (Windows autocrlf đổi thành CRLF).
+configs/** text eol=lf

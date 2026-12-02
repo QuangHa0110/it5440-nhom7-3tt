@@ -55,3 +55,7 @@ uv.lock.bak
 data/*
 !data/README.md
 !.env.example
+
+# PDF bài báo và tài liệu lớp: có bản quyền riêng, chỉ giữ trên máy
+docs/papers/*.pdf
+docs/course/*.pdf

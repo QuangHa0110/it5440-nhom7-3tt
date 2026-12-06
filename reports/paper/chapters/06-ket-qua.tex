@@ -2,12 +2,12 @@
 \label{ch:ket-qua}
 % Nguồn: slide báo cáo lần 3 và hồ sơ đối chứng D2 trong kho nộp bài.
 
-Chương này trình bày số liệu sơ bộ của đợt thử hai tuần tại \congtyZ{} và kết quả đối chứng D2 trên OWASP BenchmarkJava. Số liệu tại công ty được nhóm đếm tay và báo cáo trong slide lần~3. Đối chứng D2 dùng tập kiểm thử có đáp án và cấu hình riêng \cite{nhom7baocao3,nhom7benchmark}.
+Chương này trình bày số liệu sơ bộ của đợt thử hai tuần tại \congtyZ{} và kết quả đối chứng D2 trên OWASP BenchmarkJava. Số liệu tại công ty được nhóm đếm tay và báo cáo trong slide lần~3. Đối chứng D2 dùng tập kiểm thử có đáp án và cấu hình riêng.
 
 \section{RQ1: Hiện trạng cảnh báo}
 \label{sec:kq-rq1}
 
-Trong 22~PR đã chạy, 11~PR phát sinh 17~cảnh báo mới, tương ứng trung bình 0,77 cảnh báo trên mỗi PR đã chạy và 1,55 cảnh báo trên mỗi PR có cảnh báo. Bảng~\ref{tab:ket-qua-rq1} và Bảng~\ref{tab:loai-canh-bao-z} trình bày số đếm theo tuần và theo loại. Tên luật cụ thể của ba cảnh báo thuộc hai nhóm truy vấn SQL và ghi nhật ký dữ liệu nhạy cảm ở tuần~2 còn thiếu. Tỉ lệ cảnh báo sai về mặt kỹ thuật chưa tính được vì thiếu nhãn độc lập \cite[trang chiếu~5]{nhom7baocao3}.
+Trong 22~PR đã chạy, 11~PR phát sinh 17~cảnh báo mới, tương ứng trung bình 0,77 cảnh báo trên mỗi PR đã chạy và 1,55 cảnh báo trên mỗi PR có cảnh báo. Bảng~\ref{tab:ket-qua-rq1} và Bảng~\ref{tab:loai-canh-bao-z} trình bày số đếm theo tuần và theo loại. Tên luật cụ thể của ba cảnh báo thuộc hai nhóm truy vấn SQL và ghi nhật ký dữ liệu nhạy cảm ở tuần~2 còn thiếu. Tỉ lệ cảnh báo sai về mặt kỹ thuật chưa tính được vì thiếu nhãn độc lập.
 
 \begin{table}[htbp]
 \centering\small
@@ -47,7 +47,7 @@ Chèn truy vấn SQL & 89 & 0 & 1 \\
 \section{RQ2: Hiệu quả lọc của ba cách}
 \label{sec:kq-rq2}
 
-Tại \congtyZ{}, cách A cung cấp tập 17~cảnh báo mới. Cả B và C đều không thu gọn cảnh báo nào trong tập này. C có thêm một nhận định có kết luận so với B. Bảng~\ref{tab:ket-qua-rq2} ghi phân bố đầu ra trên cùng tập cảnh báo. Chưa có nhãn để đánh giá độ đúng của các nhận định hoặc xác định số cảnh báo thật trong mẫu. Đợt thử cũng chưa cung cấp so sánh mô hình tại chỗ và mô hình bên ngoài trên cùng dữ liệu \cite[trang chiếu~7--8]{nhom7baocao3}.
+Tại \congtyZ{}, cách A cung cấp tập 17~cảnh báo mới. Cả B và C đều không thu gọn cảnh báo nào trong tập này. C có thêm một nhận định có kết luận so với B. Bảng~\ref{tab:ket-qua-rq2} ghi phân bố đầu ra trên cùng tập cảnh báo. Chưa có nhãn để đánh giá độ đúng của các nhận định hoặc xác định số cảnh báo thật trong mẫu. Đợt thử cũng chưa cung cấp so sánh mô hình tại chỗ và mô hình bên ngoài trên cùng dữ liệu.
 
 \begin{table}[htbp]
 \centering\small
@@ -66,7 +66,7 @@ Chưa đủ thông tin hoặc lỗi & 3 & 2 \\
 
 \subsection{Đối chứng trên BenchmarkJava}
 
-Đối chứng D2 dùng DeepSeek trên 147~ca kiểm thử. Hồ sơ D2 ghi 163~cảnh báo được chấm sau khi lọc theo loại điểm yếu tương ứng với ca kiểm thử. Trên tập này, C thu gọn nhiều cảnh báo sai hơn B và cũng thu gọn nhầm nhiều cảnh báo thật hơn về số đếm. Sự chênh lệch cần được xem cùng mẫu số và khoảng tin cậy ở Bảng~\ref{tab:ket-qua-d2}. Bộ mã kiểm thử được thiết kế có đáp án và dùng mô hình khác đợt chạy tại Z, nên kết quả mô tả hiệu quả trong phạm vi đối chứng \cite[trang chiếu~8]{nhom7baocao3}\cite{nhom7benchmark}.
+Đối chứng D2 dùng DeepSeek trên 147~ca kiểm thử. Hồ sơ D2 ghi 163~cảnh báo được chấm sau khi lọc theo loại điểm yếu tương ứng với ca kiểm thử. Trên tập này, C thu gọn nhiều cảnh báo sai hơn B và cũng thu gọn nhầm nhiều cảnh báo thật hơn về số đếm. Sự chênh lệch cần được xem cùng mẫu số và khoảng tin cậy ở Bảng~\ref{tab:ket-qua-d2}. Bộ mã kiểm thử được thiết kế có đáp án và dùng mô hình khác đợt chạy tại Z, nên kết quả mô tả hiệu quả trong phạm vi đối chứng.
 
 \begin{table}[htbp]
 \centering\small
@@ -85,7 +85,7 @@ Cảnh báo thật bị thu gọn nhầm & 1/89 (1\%, 0--6\%) & 3/89 (3\%, 1--9\
 \section{RQ3: Hành vi lập trình viên và chi phí}
 \label{sec:kq-rq3}
 
-Trong 17~cảnh báo đã hiển thị, nhóm ghi nhận 14~cảnh báo được sửa trước khi hợp nhất, gồm 7/8 ở tuần~1 và 7/9 ở tuần~2. Các cảnh báo này biến mất khi quét lại. Nhóm chưa đối chiếu đầy đủ từng bản ghi thay đổi để xác định bản chất của phần mã được sửa. Tỉ lệ ghi nhận sửa là 82\%, với khoảng tin cậy Wilson 95\% từ 59\% đến 94\%. Không có mốc trên PR lịch sử để ước tính bao nhiêu cảnh báo có thể biến mất khi chưa có bot \cite[trang chiếu~6--7, 9--10]{nhom7baocao3}.
+Trong 17~cảnh báo đã hiển thị, nhóm ghi nhận 14~cảnh báo được sửa trước khi hợp nhất, gồm 7/8 ở tuần~1 và 7/9 ở tuần~2. Các cảnh báo này biến mất khi quét lại. Nhóm chưa đối chiếu đầy đủ từng bản ghi thay đổi để xác định bản chất của phần mã được sửa. Tỉ lệ ghi nhận sửa là 82\%, với khoảng tin cậy Wilson 95\% từ 59\% đến 94\%. Không có mốc trên PR lịch sử để ước tính bao nhiêu cảnh báo có thể biến mất khi chưa có bot.
 
 \begin{table}[htbp]
 \centering\small
@@ -106,7 +106,7 @@ Chi phí tiền trên mỗi PR & Chưa tách được từ gói Claude \\
 \end{tabularx}
 \end{table}
 
-Hai phản hồi báo nhầm là ý kiến của tác giả PR. Báo cáo tiến độ ghi nhận thời gian lượt chạy Jenkins, còn mức thời gian CI tăng thêm, phân vị thứ 90 và độ trễ từ lúc PR phát sinh sự kiện tới lúc có bình luận chưa được đo trong số liệu này \cite[trang chiếu~6--7, 10]{nhom7baocao3}.
+Hai phản hồi báo nhầm là ý kiến của tác giả PR. Báo cáo tiến độ ghi nhận thời gian lượt chạy Jenkins, còn mức thời gian CI tăng thêm, phân vị thứ 90 và độ trễ từ lúc PR phát sinh sự kiện tới lúc có bình luận chưa được đo trong số liệu này.
 
 \section{RQ4: Hiệu chuẩn bằng CVE}
 \label{sec:kq-rq4}
@@ -116,9 +116,9 @@ Phép kiểm tra trên 30 cặp phiên bản lỗi và đã vá vẫn thuộc ph
 \section{Thảo luận}
 \label{sec:thao-luan}
 
-Số liệu hai tuần cho thấy bot đã đưa cảnh báo vào quy trình rà soát thật và phần lớn cảnh báo hiển thị biến mất sau khi lập trình viên sửa mã. Kết quả này mô tả hành động quan sát được. Thiếu mốc trên PR lịch sử và thiếu đối chiếu đầy đủ bản sửa làm giới hạn kết luận về tác động của bot. Ước lượng báo sai hiệu dụng là 18\%, với khoảng tin cậy bao gồm mốc 10\% \cite[trang chiếu~6--10]{nhom7baocao3}.
+Số liệu hai tuần cho thấy bot đã đưa cảnh báo vào quy trình rà soát thật và phần lớn cảnh báo hiển thị biến mất sau khi lập trình viên sửa mã. Kết quả này mô tả hành động quan sát được. Thiếu mốc trên PR lịch sử và thiếu đối chiếu đầy đủ bản sửa làm giới hạn kết luận về tác động của bot. Ước lượng báo sai hiệu dụng là 18\%, với khoảng tin cậy bao gồm mốc 10\%.
 
-Ở BenchmarkJava, C thu gọn nhiều cảnh báo sai hơn B và có số ca thu gọn nhầm cảnh báo thật lớn hơn. Với 17 cảnh báo tại công ty, hai cách đều giữ cảnh báo mở. Số nhận định chưa rõ hoặc lỗi trong bảng tổng hợp chênh nhau một ca. Việc thiếu nhãn độc lập khiến các ngưỡng về độ đúng chưa đánh giá được tại Z. Thời gian lượt Jenkins quan sát được có mức cao nhất 14 phút, còn chi phí theo PR và thời gian tăng thêm chưa được tách. Bằng chứng hiện tại chưa đủ để khuyến nghị mở rộng bộ lọc theo các tiêu chí ở Mục~\ref{sec:tieu-chi} \cite[trang chiếu~7--10]{nhom7baocao3}\cite{nhom7benchmark}.
+Ở BenchmarkJava, C thu gọn nhiều cảnh báo sai hơn B và có số ca thu gọn nhầm cảnh báo thật lớn hơn. Với 17 cảnh báo tại công ty, hai cách đều giữ cảnh báo mở. Số nhận định chưa rõ hoặc lỗi trong bảng tổng hợp chênh nhau một ca. Việc thiếu nhãn độc lập khiến các ngưỡng về độ đúng chưa đánh giá được tại Z. Thời gian lượt Jenkins quan sát được có mức cao nhất 14 phút, còn chi phí theo PR và thời gian tăng thêm chưa được tách. Bằng chứng hiện tại chưa đủ để khuyến nghị mở rộng bộ lọc theo các tiêu chí ở Mục~\ref{sec:tieu-chi}.
 
 \section{Nguy cơ với độ tin cậy}
 \label{sec:nguy-co}

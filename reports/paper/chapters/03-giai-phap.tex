@@ -45,7 +45,7 @@ C & Cảnh báo và các đoạn mã theo luồng dữ liệu & LLM nhận xét 
 \end{tabularx}
 \end{table}
 
-Ba cách trong Bảng~\ref{tab:ba-cach} dùng chung tập cảnh báo. Cách A giữ các cảnh báo của công cụ quét. Cách B lấy một cửa sổ mã theo bán kính cấu hình, mặc định là 10 dòng về mỗi phía của vùng báo. Báo cáo lần~3 mô tả cách B với cửa sổ này \cite[trang chiếu~3]{nhom7baocao3}. Cách B và C dùng chung mẫu chỉ dẫn, cấu trúc đầu ra và mô hình khi đo tác động của ngữ cảnh. Bộ xử lý ghi nhận định theo từng cách, còn bình luận dùng một chính sách hiển thị được cấu hình trước.
+Ba cách trong Bảng~\ref{tab:ba-cach} dùng chung tập cảnh báo. Cách A giữ các cảnh báo của công cụ quét. Cách B lấy một cửa sổ mã theo bán kính cấu hình, mặc định là 10 dòng về mỗi phía của vùng báo. Báo cáo lần~3 mô tả cách B với cửa sổ này. Cách B và C dùng chung mẫu chỉ dẫn, cấu trúc đầu ra và mô hình khi đo tác động của ngữ cảnh. Bộ xử lý ghi nhận định theo từng cách, còn bình luận dùng một chính sách hiển thị được cấu hình trước.
 
 \section{Ngữ cảnh luồng dữ liệu}
 \label{sec:ngu-canh}
@@ -65,4 +65,4 @@ Khi thiếu nhận định hợp lệ do mô hình quá thời gian, hết ngân
 \label{sec:an-toan}
 Các đoạn mã và chú thích trong PR được đưa vào mô hình dưới dạng dữ liệu được phân cách với chỉ dẫn. Mô hình trả về nhận định dạng văn bản và không có công cụ để chạy lệnh hay sửa mã. Bot giới hạn nội dung gửi theo nhu cầu của từng cảnh báo, che dữ liệu nhạy cảm phát hiện được và làm sạch văn bản trước khi đăng.
 
-Thiết kế quyền truy cập phân biệt quyền đọc để quét mã với quyền đăng bình luận. Việc tách các quyền này trong công việc Jenkins được nêu là hạng mục cần rà soát trước khi mở rộng. Nhóm báo cáo đợt chạy tại \congtyZ{} sử dụng gói Claude và công ty đã chấp thuận bằng văn bản việc gửi đoạn mã đã che thông tin nhạy cảm tới mô hình bên ngoài \cite[trang chiếu~2, 7, 20]{nhom7baocao3}. Thông tin xác thực, mã nguồn nội bộ và đầu ra quét thô được quản lý trong phạm vi được cấp quyền.
+Thiết kế quyền truy cập phân biệt quyền đọc để quét mã với quyền đăng bình luận. Việc tách các quyền này trong công việc Jenkins được nêu là hạng mục cần rà soát trước khi mở rộng. Nhóm báo cáo đợt chạy tại \congtyZ{} sử dụng gói Claude và công ty đã chấp thuận bằng văn bản việc gửi đoạn mã đã che thông tin nhạy cảm tới mô hình bên ngoài. Thông tin xác thực, mã nguồn nội bộ và đầu ra quét thô được quản lý trong phạm vi được cấp quyền.

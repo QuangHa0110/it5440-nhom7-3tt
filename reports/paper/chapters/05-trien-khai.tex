@@ -4,11 +4,11 @@
 
 \section{Hiện trạng}
 \label{sec:hien-trang}
-Báo cáo tiến độ lần~2 mô tả đợt thử trên ba kho có ngôn ngữ chính là Java. Công ty quản lý mã trên máy chủ nội bộ và chạy CI bằng Jenkins. Bot bổ sung một bình luận tổng hợp trên PR trong luồng rà soát thông thường. Báo cáo lần~3 mở rộng số liệu từ một lên hai tuần quan sát. Số liệu được tổng hợp theo tuần và PR. Báo cáo lần~3 chưa cung cấp phân bố theo từng kho \cite[trang chiếu~10--12]{nhom7baocao2}\cite[trang chiếu~2, 5]{nhom7baocao3}.
+Báo cáo tiến độ lần~2 mô tả đợt thử trên ba kho có ngôn ngữ chính là Java. Công ty quản lý mã trên máy chủ nội bộ và chạy CI bằng Jenkins. Bot bổ sung một bình luận tổng hợp trên PR trong luồng rà soát thông thường. Báo cáo lần~3 mở rộng số liệu từ một lên hai tuần quan sát. Số liệu được tổng hợp theo tuần và PR. Báo cáo lần~3 chưa cung cấp phân bố theo từng kho.
 
 \section{Các giai đoạn triển khai}
 \label{sec:giai-doan}
-Bảng~\ref{tab:giai-doan-trien-khai} đối chiếu lộ trình đề xuất với đợt thử đã báo cáo. Các mốc của đợt triển khai được trình bày theo tuần trong slide. Nhật ký và ngày bắt đầu, kết thúc cụ thể còn cần đối chiếu \cite[trang chiếu~10]{nhom7baocao2}\cite[trang chiếu~5, 9--10]{nhom7baocao3}.
+Bảng~\ref{tab:giai-doan-trien-khai} đối chiếu lộ trình đề xuất với đợt thử đã báo cáo. Các mốc của đợt triển khai được trình bày theo tuần trong slide. Nhật ký và ngày bắt đầu, kết thúc cụ thể còn cần đối chiếu.
 
 \begin{table}[htbp]
 \centering\small
@@ -27,13 +27,13 @@ Chỉ bình luận & Đưa cảnh báo vào quy trình rà soát PR & Chạy tr�
 
 \section{Cài đặt}
 \label{sec:cai-dat}
-Nhóm chọn công việc Jenkins trung tâm để triển khai tại \congtyZ{}. Công việc nhận yêu cầu từ hệ thống quản lý mã, kiểm tra kho được phép, lấy hai bản mã, chạy lõi xử lý và đăng hoặc cập nhật bình luận. Cách cài tập trung giúp thêm hoặc bỏ kho bằng cấu hình chung. Báo cáo lần~3 mô tả GitHub App là đường chạy thử và trình diễn công khai của nhóm \cite[trang chiếu~19, 27]{nhom7baocao3}.
+Nhóm chọn công việc Jenkins trung tâm để triển khai tại \congtyZ{}. Công việc nhận yêu cầu từ hệ thống quản lý mã, kiểm tra kho được phép, lấy hai bản mã, chạy lõi xử lý và đăng hoặc cập nhật bình luận. Cách cài tập trung giúp thêm hoặc bỏ kho bằng cấu hình chung. Báo cáo lần~3 mô tả GitHub App là đường chạy thử và trình diễn công khai của nhóm.
 
-Trong cấu hình được nhóm trình bày, bot dùng bộ luật Semgrep \texttt{p/default} và gọi mô hình để ghi nhận định trên tập cảnh báo mới. Báo cáo lần~3 ghi nhận thời gian chạy trên Jenkins và mức dùng token ước tính. Việc hoàn thiện hồ sơ cấu hình và tách quyền cho các bước Jenkins được đưa vào kế hoạch trước khi mở rộng \cite[trang chiếu~2, 7, 25]{nhom7baocao3}.
+Trong cấu hình được nhóm trình bày, bot dùng bộ luật Semgrep \texttt{p/default} và gọi mô hình để ghi nhận định trên tập cảnh báo mới. Báo cáo lần~3 ghi nhận thời gian chạy trên Jenkins và mức dùng token ước tính. Việc hoàn thiện hồ sơ cấu hình và tách quyền cho các bước Jenkins được đưa vào kế hoạch trước khi mở rộng.
 
 \section{Công ty nhận được gì và điều kiện}
 \label{sec:cong-ty-nhan}
-Đợt thử cung cấp bình luận rà soát trên PR thật và số liệu ban đầu về việc cảnh báo được xử lý ra sao. Trước khi mở rộng, nhóm cần bổ sung bản ghi thay đổi mã và tên luật còn thiếu, đối chiếu quyền của các bước Jenkins, kiểm tra điều kiện dùng bộ luật và hoàn thiện hồ sơ cấu hình \cite[trang chiếu~2, 10]{nhom7baocao3}.
+Đợt thử cung cấp bình luận rà soát trên PR thật và số liệu ban đầu về việc cảnh báo được xử lý ra sao. Trước khi mở rộng, nhóm cần bổ sung bản ghi thay đổi mã và tên luật còn thiếu, đối chiếu quyền của các bước Jenkins, kiểm tra điều kiện dùng bộ luật và hoàn thiện hồ sơ cấu hình.
 
 \section{Xác nhận của công ty}
 \label{sec:xac-nhan}

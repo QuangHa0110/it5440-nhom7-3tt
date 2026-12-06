@@ -8,7 +8,7 @@ Phân tích tĩnh giúp phát hiện dấu hiệu lỗi bảo mật trước khi
 
 Khi lập trình viên gửi yêu cầu hợp nhất mã (\emph{pull request}, PR), bot dùng mô hình ngôn ngữ lớn (\emph{large language model}, LLM) để nhận định các cảnh báo mới của Semgrep. Bot có thể thu gọn cảnh báo có khả năng sai để giảm công đọc, với rủi ro làm giảm khả năng một cảnh báo thật được xem xét.
 
-Trong hai tuần chạy bot ở quy trình tích hợp liên tục (\emph{continuous integration}, CI) tại \congtyZ{}, nhóm ghi nhận 22~PR đã chạy và 17~cảnh báo mới trên 11~PR. Báo cáo lần~3 mô tả cảnh báo, hành động sau bình luận và thời gian vận hành. Độ đúng của bộ lọc trên mã công ty còn cần nhãn tham chiếu độc lập \cite[trang chiếu~2, 5--8]{nhom7baocao3}.
+Trong hai tuần chạy bot ở quy trình tích hợp liên tục (\emph{continuous integration}, CI) tại \congtyZ{}, nhóm ghi nhận 22~PR đã chạy và 17~cảnh báo mới trên 11~PR. Báo cáo lần~3 mô tả cảnh báo, hành động sau bình luận và thời gian vận hành. Độ đúng của bộ lọc trên mã công ty còn cần nhãn tham chiếu độc lập.
 
 \section{Câu hỏi nghiên cứu}
 \label{sec:rq}
@@ -25,7 +25,7 @@ Nhóm đặt bốn câu hỏi nghiên cứu (\emph{research question}, RQ). RQ1 
 \label{sec:dong-gop}
 Về kỹ thuật, nhóm xây dựng một quy trình lấy cảnh báo mới trên PR, bổ sung ngữ cảnh mã và cập nhật bình luận để lập trình viên rà soát. Hệ thống có hai đường kích hoạt dùng chung lõi xử lý và hỗ trợ ba cách so sánh trên cùng tập cảnh báo.
 
-Về đánh giá, nhóm trình bày một đợt thử nghiệm trên PR thật tại \congtyZ{} và một đối chứng riêng trên bộ kiểm thử OWASP BenchmarkJava. Đợt thử nghiệm mô tả tình hình phát sinh cảnh báo và hành động của lập trình viên. Bộ kiểm thử có đáp án hỗ trợ so sánh cửa sổ mã cục bộ với ngữ cảnh luồng dữ liệu Java về khả năng giữ cảnh báo thật và thu gọn cảnh báo sai \cite{nhom7baocao3,nhom7benchmark}.
+Về đánh giá, nhóm trình bày một đợt thử nghiệm trên PR thật tại \congtyZ{} và một đối chứng riêng trên bộ kiểm thử OWASP BenchmarkJava. Đợt thử nghiệm mô tả tình hình phát sinh cảnh báo và hành động của lập trình viên. Bộ kiểm thử có đáp án hỗ trợ so sánh cửa sổ mã cục bộ với ngữ cảnh luồng dữ liệu Java về khả năng giữ cảnh báo thật và thu gọn cảnh báo sai.
 
 \section{Triết lý khoa học}
 \label{sec:triet-ly}

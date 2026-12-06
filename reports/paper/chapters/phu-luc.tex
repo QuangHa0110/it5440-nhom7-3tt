@@ -1,15 +1,52 @@
 \chapter{Yêu cầu gửi công ty}
 \label{app:yeu-cau}
-\TODO{Proposal phụ lục A.}
+Danh sách dưới đây dùng để trao đổi với đầu mối của \congtyZ{} trước khi triển khai.
+
+\begin{enumerate}
+  \item Xác định từ một đến ba kho phù hợp, ngôn ngữ của từng kho, tần suất PR, hệ thống quản lý mã và quy trình CI hiện tại.
+  \item Xác nhận phạm vi phát lại PR lịch sử và phạm vi chạy trên PR mới. Đề xuất ít nhất hai tuần ở chế độ chỉ bình luận, không chặn hợp nhất mã.
+  \item Cấp quyền đọc cho người được chỉ định và quyền đăng bình luận cho tài khoản bot. Ghi rõ môi trường xử lý mã, người có quyền truy cập và yêu cầu lưu giữ dữ liệu.
+  \item Xác nhận môi trường chạy mô hình tại chỗ hoặc phạm vi cho phép gửi đoạn mã đến nhà cung cấp bên ngoài bằng văn bản.
+  \item Bố trí buổi trao đổi khoảng 30 phút với trưởng nhóm kỹ thuật và một đến hai kỹ sư hỗ trợ xác minh khoảng 50 cảnh báo cần hiểu bối cảnh dự án.
+  \item Thống nhất cách thu phản hồi, nội dung số liệu tổng hợp được công bố và quy trình duyệt văn bản xác nhận đã ẩn danh.
+\end{enumerate}
 
 \chapter{Tiêu chí gán nhãn}
 \label{app:nhan}
-\TODO{Proposal phụ lục B.}
+Mỗi cảnh báo được xem ở đúng phiên bản mã đã quét. Người gán nhãn đọc vị trí báo và phần mã cần thiết để xác định nguồn, thao tác đích, đường đi và biện pháp bảo vệ liên quan. Áp dụng một nhãn theo Bảng~\ref{tab:tieu-chi-nhan}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Tiêu chí gán nhãn tham chiếu}
+\label{tab:tieu-chi-nhan}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Nhãn} & \textbf{Căn cứ} \\
+\midrule
+Thật & Có đường đi khả thi từ nguồn dữ liệu hoặc điều kiện kích hoạt tới vị trí báo và không có biện pháp bảo vệ đủ mạnh trên đường đi. \\
+Sai & Có căn cứ cụ thể như dữ liệu không thuộc phạm vi đầu vào cần xét, đã được kiểm tra phù hợp, đoạn mã không khả thi hoặc luật khớp nhầm mẫu. \\
+Không xác định & Thông tin hiện có chưa đủ để quyết định trong thời gian rà soát quy định. Ghi rõ phần thiếu hoặc câu hỏi cần chuyển cho kỹ sư dự án. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Biểu mẫu gán nhãn ghi mã cảnh báo, nhãn, một câu lý do và tệp hoặc dòng mã làm căn cứ. Mã kiểm thử được đánh dấu riêng. Người gán nhãn độc lập ghi nhận định trước khi xem ý kiến của người gán khác. Người phân xử lưu nhãn cuối và lý do thay đổi trong các ca bất đồng.
 
 \chapter{Khảo sát lập trình viên}
 \label{app:khao-sat}
-\TODO{Proposal phụ lục C.}
+Khảo sát ẩn danh dành cho lập trình viên đã thấy bình luận của bot. Chọn một giá trị cho mỗi phát biểu. Thang đo từ 1 (hoàn toàn không đồng ý) đến 5 (hoàn toàn đồng ý), với 3 là trung lập. Có thể chọn \emph{Chưa đủ trải nghiệm để trả lời}.
+
+\begin{enumerate}
+  \item Các cảnh báo của bot phần lớn là đúng.
+  \item Phần giải thích giúp tôi hiểu vấn đề được báo.
+  \item Bot đưa cảnh báo vào thời điểm phù hợp trong quy trình làm việc.
+  \item Bot làm chậm công việc của tôi.
+  \item Việc thu gọn các cảnh báo có khả năng sai giúp tôi ưu tiên nội dung cần xem.
+  \item Tôi muốn tiếp tục sử dụng bot trong quy trình rà soát mã.
+\end{enumerate}
+
+Câu hỏi mở: Bạn thường bỏ qua cảnh báo trong tình huống nào? Bot nên thay đổi điều gì để bạn dễ ra quyết định hơn?
 
 \chapter{Thư xác nhận của công ty}
 \label{app:xac-nhan}
-\TODO{Proposal phụ lục D. Chỉ đưa bản đã ẩn danh.}
+Bản thư xác nhận đã ẩn danh về đợt thử sẽ được bổ sung sau khi \congtyZ{} duyệt. Nội dung cần đối chiếu gồm thời gian và phạm vi triển khai, số kho và PR, chế độ chỉ bình luận, số liệu tổng hợp được phép sử dụng, nhận xét của đầu mối kỹ thuật và ngày xác nhận.

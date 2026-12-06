@@ -1,30 +1,38 @@
 \chapter{Giới thiệu}
 \label{ch:gioi-thieu}
-% Nguồn: proposal mục 1, 2, 4, 5. Viết lại bằng lời của nhóm, không dán nguyên văn.
+% Nguồn: kho nộp bài, Paper/proposal-llm-loc-canh-bao-pr.md và slide báo cáo lần 3.
 
 \section{Bối cảnh và vấn đề}
 \label{sec:boi-canh}
-Công cụ phân tích tĩnh báo nhiều cảnh báo sai, lập trình viên mất công xem và dần bỏ qua cảnh báo \cite{sadowski2018google,distefano2019facebook}.
-\TODO{Mô tả hiện trạng ở công ty Z (chỉ dạng ẩn danh, không nêu tên công ty hay dự án).}
+Phân tích tĩnh giúp phát hiện dấu hiệu lỗi bảo mật trước khi hợp nhất mã. Khi mã khớp luật, lập trình viên vẫn phải kiểm tra vị trí báo, các hàm liên quan và điều kiện xảy ra lỗi. Cảnh báo không dẫn đến hành động làm tăng công rà soát và khiến lỗi quan trọng khó được chú ý. Kinh nghiệm tại Google và Facebook cho thấy thời điểm đưa cảnh báo vào quy trình rà soát ảnh hưởng đến cách lập trình viên xử lý chúng \cite{sadowski2018google,distefano2019facebook}.
+
+Khi lập trình viên gửi yêu cầu hợp nhất mã (\emph{pull request}, PR), bot dùng mô hình ngôn ngữ lớn (\emph{large language model}, LLM) để nhận định các cảnh báo mới của Semgrep. Bot có thể thu gọn cảnh báo có khả năng sai để giảm công đọc, với rủi ro làm giảm khả năng một cảnh báo thật được xem xét.
+
+Trong hai tuần chạy bot ở quy trình tích hợp liên tục (\emph{continuous integration}, CI) tại \congtyZ{}, nhóm ghi nhận 22~PR đã chạy và 17~cảnh báo mới trên 11~PR. Báo cáo lần~3 mô tả cảnh báo, hành động sau bình luận và thời gian vận hành. Độ đúng của bộ lọc trên mã công ty còn cần nhãn tham chiếu độc lập \cite[trang chiếu~2, 5--8]{nhom7baocao3}.
 
 \section{Câu hỏi nghiên cứu}
 \label{sec:rq}
+Nhóm đặt bốn câu hỏi nghiên cứu (\emph{research question}, RQ). RQ1 mô tả đường cơ sở, RQ2 đánh giá kỹ thuật lọc và RQ3 khảo sát việc sử dụng trong quy trình làm việc. RQ4 bổ sung phép kiểm tra theo cặp phiên bản có lỗ hổng và đã vá. CVE (\emph{Common Vulnerabilities and Exposures}) là hệ thống định danh các lỗ hổng được công bố.
+
 \begin{description}[leftmargin=2.2cm,style=nextline]
   \item[RQ1] Trên mã của công ty, công cụ quét báo bao nhiêu cảnh báo, bao nhiêu là sai, và lập trình viên hiện xử lý ra sao?
   \item[RQ2] Mô hình ngôn ngữ lớn loại được bao nhiêu cảnh báo sai và loại nhầm bao nhiêu lỗi thật? Ngữ cảnh luồng dữ liệu có giúp không? Mô hình chạy trên máy khác mô hình cloud thế nào?
-  \item[RQ3] Cảnh báo trên PR có được sửa không? Lập trình viên đánh giá ra sao? CI chậm thêm bao lâu và tốn bao nhiêu tiền?
-  \item[RQ4] (phụ) Trên 30 cặp CVE, thứ tự ba cách có giống trên mã của công ty không? Mô hình có thuộc sẵn CVE cũ không?
+  \item[RQ3] Cảnh báo hiển thị trên PR được xử lý ra sao? Có bằng chứng gì về thời gian chạy và chi phí vận hành?
+  \item[RQ4] (phụ) Trên tập 30 cặp phiên bản theo CVE dự kiến, thứ tự ba cách có tương đồng với kết quả trên mã công ty không? Kết quả khác nhau thế nào giữa các nhóm thời điểm công bố?
 \end{description}
-\TODO{Đối chiếu với proposal hiện hành, đặc biệt RQ3 đã đổi sang đo hành vi.}
 
 \section{Đóng góp}
 \label{sec:dong-gop}
-\TODO{Liệt kê đóng góp, lấy từ proposal mục 5.1, cập nhật theo kết quả thật.}
+Về kỹ thuật, nhóm xây dựng một quy trình lấy cảnh báo mới trên PR, bổ sung ngữ cảnh mã và cập nhật bình luận để lập trình viên rà soát. Hệ thống có hai đường kích hoạt dùng chung lõi xử lý và hỗ trợ ba cách so sánh trên cùng tập cảnh báo.
+
+Về đánh giá, nhóm trình bày một đợt thử nghiệm trên PR thật tại \congtyZ{} và một đối chứng riêng trên bộ kiểm thử OWASP BenchmarkJava. Đợt thử nghiệm mô tả tình hình phát sinh cảnh báo và hành động của lập trình viên. Bộ kiểm thử có đáp án hỗ trợ so sánh cửa sổ mã cục bộ với ngữ cảnh luồng dữ liệu Java về khả năng giữ cảnh báo thật và thu gọn cảnh báo sai \cite{nhom7baocao3,nhom7benchmark}.
 
 \section{Triết lý khoa học}
 \label{sec:triet-ly}
-\TODO{Proposal mục 5.2: đo trước khi kết luận, khóa cấu hình trước khi chạy tập đánh giá, không dùng AI tạo nhãn.}
+Nhóm xem một cảnh báo theo hai khía cạnh: căn cứ kỹ thuật và hành động của lập trình viên. Người gán nhãn xác định cảnh báo đúng hay sai trên cơ sở mã và tiêu chí đã định. Dữ liệu PR cho biết cảnh báo có được xem xét hoặc xử lý trong quy trình làm việc hay không. Hai loại bằng chứng trả lời hai câu hỏi khác nhau.
+
+Đề cương yêu cầu khóa cấu hình trước khi chạy tập đánh giá và dùng nhãn tham chiếu do người gán độc lập cho dữ liệu công ty. Bản báo cáo hiện tại trình bày những số đo đã có và những điều kiện còn thiếu dữ liệu. Các kết luận về độ đúng của bộ lọc tại công ty cần nhãn tham chiếu và hồ sơ đánh giá tương ứng.
 
 \section{Cấu trúc báo cáo}
 \label{sec:cau-truc}
-Chương~\ref{ch:tong-quan} trình bày tổng quan và cơ sở lý thuyết. Chương~\ref{ch:giai-phap} mô tả giải pháp. Chương~\ref{ch:danh-gia} nêu phương pháp đánh giá. Chương~\ref{ch:trien-khai} mô tả quá trình triển khai ở công ty. Chương~\ref{ch:ket-qua} báo cáo kết quả, và Chương~\ref{ch:ket-luan} kết luận.
+Các chương~\ref{ch:tong-quan}--\ref{ch:danh-gia} trình bày cơ sở lý thuyết, giải pháp và phương pháp đánh giá. Các chương~\ref{ch:trien-khai}--\ref{ch:ket-luan} trình bày triển khai, kết quả và kết luận.

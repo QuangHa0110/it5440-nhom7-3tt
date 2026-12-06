@@ -3,8 +3,16 @@
 
 \section{Kết luận}
 \label{sec:ket-luan}
-\TODO{Trả lời từng RQ bằng một đoạn ngắn, khớp với Chương~\ref{ch:ket-qua}.}
+Trong hai tuần tại \congtyZ{}, bot Jenkins đã đưa cảnh báo của Semgrep vào quy trình rà soát PR. Các kết luận dưới đây dựa trên số liệu sơ bộ ở Chương~\ref{ch:ket-qua}.
+
+\paragraph{RQ1.} Trong 22~PR đã chạy, 11~PR có tổng cộng 17~cảnh báo mới. Mật độ trung bình là 0,77 cảnh báo trên mỗi PR đã chạy. Tỉ lệ cảnh báo sai tại công ty chưa xác định được vì thiếu nhãn kỹ thuật độc lập.
+
+\paragraph{RQ2.} Cả B và C đều không thu gọn cảnh báo nào tại Z. Trên BenchmarkJava, C thu gọn 68/74 cảnh báo sai và thu gọn nhầm 3/89 cảnh báo thật, so với 51/74 và 1/89 ở B. Kết quả cho thấy sự đánh đổi trong tập đối chứng. Độ đúng của hai cách trên mã công ty vẫn chưa xác định.
+
+\paragraph{RQ3.} Nhóm ghi nhận 14/17 cảnh báo được sửa trước khi hợp nhất, tương ứng 82\% với khoảng tin cậy 95\% từ 59\% đến 94\%. Thiếu mốc lịch sử và hồ sơ đối chiếu bản sửa làm giới hạn suy luận về ảnh hưởng của bot. Lượt chạy Jenkins có mức cao nhất được báo cáo là 14 phút. Thời gian CI tăng thêm và chi phí tiền trên mỗi PR chưa được xác định.
+
+\paragraph{RQ4.} Phép kiểm tra trên 30 cặp CVE là phần bổ sung chưa thực hiện trong đợt đánh giá này.
 
 \section{Hạn chế và hướng phát triển}
 \label{sec:huong-phat-trien}
-\TODO{Hạn chế thật của nghiên cứu và việc nên làm tiếp.}
+Bằng chứng hiện tại mô tả đợt thử hai tuần và chưa đủ để khuyến nghị mở rộng bộ lọc tại Z. Bước tiếp theo là đối chiếu các bản sửa và tên luật còn thiếu, tiếp tục ghi nhận PR mới, gán nhãn độc lập và hoàn thiện hồ sơ cấu hình. Việc đo phần CI tăng thêm, chi phí trên mỗi PR và thực hiện phép kiểm tra CVE sẽ bổ sung bằng chứng cho các câu hỏi còn mở.

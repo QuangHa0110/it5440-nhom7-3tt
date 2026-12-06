@@ -1,36 +1,77 @@
 \chapter{Phương pháp đo lường và đánh giá}
 \label{ch:danh-gia}
-% Nguồn: proposal mục 7.
+% Nguồn: proposal mục 7, slide báo cáo lần 3 và hồ sơ D2 trong kho nộp bài.
 
 \section{Thiết kế tổng thể}
 \label{sec:thiet-ke}
-\TODO{Proposal mục 7.1.}
+Đề cương thiết kế nghiên cứu trường hợp gồm phát lại PR lịch sử và quan sát PR trong giai đoạn bot hoạt động tại \congtyZ{} \cite{nhom7proposal}. Trong đợt được báo cáo ở lần~3, nhóm chỉ quan sát PR mới có bot. Số liệu tại công ty được đếm tay, dựa trên cảnh báo, phản hồi trên PR và kết quả quét lại. Nhóm chưa thu mốc so sánh từ PR trước khi cài bot. Đối chứng D2 trên OWASP BenchmarkJava có đáp án sẵn và được phân tích riêng. Bảng~\ref{tab:rq-thiet-ke} tóm tắt phạm vi bằng chứng hiện có \cite[trang chiếu~5--10]{nhom7baocao3}.
 
-\section{Dữ liệu và tách tập dev, eval}
+\begin{table}[htbp]
+\centering\small
+\caption{Thiết kế đo lường theo câu hỏi nghiên cứu}
+\label{tab:rq-thiet-ke}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Câu hỏi} & \textbf{Nguồn và đơn vị phân tích} & \textbf{Số đo và tình trạng} \\
+\midrule
+RQ1 & PR mới được quét trong hai tuần tại Z & Mật độ cảnh báo và phân bố theo loại. Tỉ lệ sai kỹ thuật chờ nhãn độc lập. \\
+RQ2 & Cảnh báo tại Z và tập đối chứng BenchmarkJava & Phân bố nhận định tại Z. Tỉ lệ thu gọn đúng và nhầm có thể tính trên tập đối chứng. \\
+RQ3 & Cảnh báo đã hiển thị và lượt chạy Jenkins tại Z & Tỉ lệ sửa, phản hồi, thời gian chạy và token ước tính. Chưa có mốc PR lịch sử. \\
+RQ4 & Cặp phiên bản có lỗi và đã vá & Phép kiểm tra bổ sung theo CVE chưa thực hiện trong phạm vi báo cáo này. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Dữ liệu và cách chia tập phát triển, đánh giá}
 \label{sec:du-lieu}
-\TODO{Proposal mục 7.2, 7.3: tách theo kho mã, khóa cấu hình bằng tag Git.}
+Đề cương đặt mục tiêu phát lại 100--200 PR đã hợp nhất từ một đến ba kho và gán nhãn 300 cảnh báo duy nhất, với mức tối thiểu dự kiến là 200. Các mục tiêu đó thuộc thiết kế ban đầu. Tập quan sát thực tế gồm 22~PR trong hai tuần, trong đó 11~PR sinh 17~cảnh báo mới. Báo cáo lần~3 ghi nhận nhóm tiếp tục thu trên PR mới và chưa đo mốc lịch sử \cite[trang chiếu~5, 9--10]{nhom7baocao3}.
+
+Theo giao thức dự kiến, tập phát triển (\texttt{dev}) dùng để điều chỉnh chỉ dẫn, ngữ cảnh và chính sách hiển thị. Trong các cách đạt mức thu gọn tối thiểu trên tập này, nhóm chọn cách thu gọn nhầm ít cảnh báo thật nhất, rồi xét chi phí khi kết quả tương đương. Nếu chưa đạt, bot có thể bổ sung nhận định và giữ mở các cảnh báo đủ điều kiện.
+
+Tập đánh giá (\texttt{eval}) dùng để kiểm tra cấu hình đã chọn. Theo thiết kế, nhóm chia PR theo thời gian và giữ riêng một kho cho đánh giá nếu có nhiều kho. Nhóm sẽ kiểm tra trùng lặp trước khi chốt hai tập. Nếu cần lấy mẫu phân tầng theo luật và kết quả của các cách, nhóm sẽ báo cáo xác suất lấy mẫu hoặc trọng số dùng để tính các tỉ lệ tổng hợp.
+
+Trước khi chạy tập đánh giá theo giao thức này, nhóm cần ghi lại và khóa phiên bản công cụ quét, bộ luật, chỉ dẫn, mô hình, tham số và chính sách hiển thị. Báo cáo lần~3 nêu việc khóa cấu hình là hạng mục cần hoàn thiện trước khi mở rộng. Số liệu hai tuần hiện được dùng như số liệu thăm dò \cite[trang chiếu~2]{nhom7baocao3}.
 
 \section{Gán nhãn}
 \label{sec:nhan}
-\TODO{Proposal mục 7.4, 7.5: ai gán, tiêu chí, độ đồng thuận, giới hạn của đáp án.}
+Nhãn tham chiếu của cảnh báo gồm \emph{Thật}, \emph{Sai} và \emph{Không xác định}. Người gán nhãn xem cảnh báo gốc và mã liên quan, ghi lý do cùng vị trí làm căn cứ theo Phụ lục~\ref{app:nhan}. Trên \texttt{eval}, hai người dự kiến gán độc lập và không thấy nhận định của A, B, C. Người thứ ba phân xử bất đồng. Trên \texttt{dev}, hai người sẽ gán 30 cảnh báo đầu để hiệu chỉnh tiêu chí, sau đó một người gán các cảnh báo còn lại. Những ca cần hiểu nghiệp vụ sẽ được gửi cho kỹ sư được chỉ định của công ty.
+
+Tại Z, hai phản hồi \emph{báo nhầm} là nhận xét của tác giả PR và chưa được xác minh độc lập. Vì vậy, chúng được ghi trong kết quả hành vi. Với đối chứng D2, nhóm dùng đáp án của OWASP BenchmarkJava 1.2 và đối chiếu loại điểm yếu của cảnh báo với loại của ca kiểm thử \cite[trang chiếu~6]{nhom7baocao3}\cite{nhom7benchmark}. Phép đo giữ lỗi thật chỉ có phạm vi trên tập cảnh báo do bộ quét tạo ra.
 
 \section{Các số đo}
 \label{sec:so-do}
-\TODO{Proposal mục 7.6: tỉ lệ loại cảnh báo sai, tỉ lệ loại nhầm lỗi thật, chi phí, độ trễ. Công thức đánh số theo chương, ví dụ:}
+\paragraph{Hiện trạng (RQ1).} Mật độ cảnh báo được tính trên toàn bộ PR đã chạy, kể cả PR không phát sinh cảnh báo. Nhóm cũng báo cáo mật độ trong nhóm PR có ít nhất một cảnh báo. Tỉ lệ cảnh báo sai nền, ký hiệu $p$, là số cảnh báo được gán nhãn \emph{Sai} chia cho tổng số cảnh báo có nhãn \emph{Thật} hoặc \emph{Sai}. Chỉ số này cần bộ nhãn độc lập.
+
+\paragraph{Hiệu quả lọc (RQ2).} Trên tập cảnh báo so sánh ghép cặp, một ca được xem là ứng viên thu gọn nếu cách tương ứng trả về nhận định hợp lệ \texttt{likely\_false}. Cách A giữ toàn bộ cảnh báo trong tập so sánh. Hai tỉ lệ được tính theo nhãn tham chiếu như sau.
 \begin{equation}
-  \mathrm{TLL} = \frac{\text{số cảnh báo sai bị loại}}{\text{số cảnh báo sai}}
+  r_{\mathrm{sai}} = \frac{\text{số cảnh báo sai bị thu gọn}}{\text{số cảnh báo sai}}
   \label{eq:tll}
 \end{equation}
-trong đó TLL là tỉ lệ loại cảnh báo sai.
+\begin{equation}
+  r_{\mathrm{that}} = \frac{\text{số cảnh báo thật bị thu gọn}}{\text{số cảnh báo thật}}
+  \label{eq:thu-gon-nham}
+\end{equation}
+
+Chỉ số lượt đọc tiết kiệm trên mỗi cảnh báo thật bị thu gọn được ước tính bằng $p\,r_{\mathrm{sai}} / [(1-p)\,r_{\mathrm{that}}]$. Khi mẫu số bằng 0, nhóm báo cáo tử số, mẫu số và ghi tỉ số không xác định. Nhóm sẽ tính theo tỉ lệ nền quan sát được và các kịch bản 22\%, 76\% và 92\% trong đề cương. Đây là chỉ số dựa trên cách trình bày cảnh báo, còn việc lập trình viên có mở lại cảnh báo thu gọn hay không cần dữ liệu hành vi.
+
+Nhóm cũng ghi số nhận định chưa đủ thông tin, không hợp lệ hoặc bị thiếu. Tập ghép cặp được dùng khi so B với C, và lý do loại mẫu được báo cáo cùng mẫu số. Phép đo độ ổn định dự kiến chạy ba lần trên 50 cảnh báo với cùng cấu hình và tắt bộ nhớ đệm. So sánh mô hình tại chỗ với mô hình bên ngoài chỉ thực hiện khi cả hai môi trường được phép dùng cùng dữ liệu.
+
+\paragraph{Hành vi và chi phí (RQ3).} Đề cương định nghĩa một cảnh báo đã sửa khi thay đổi sau đó sửa phần mã liên quan và kết quả quét lại cho thấy cảnh báo biến mất. Trong đợt thử nghiệm, nhóm đếm tay các cảnh báo được báo cáo là sửa trước khi hợp nhất và kiểm tra chúng biến mất sau khi quét lại. Việc đối chiếu toàn bộ bản ghi thay đổi còn thiếu. Hai trạng thái còn lại ghi nhận trong đợt này là tác giả báo nhầm và bỏ qua. Chỉ số \emph{báo sai hiệu dụng} của slide là tổng hai nhóm này chia cho số cảnh báo hiển thị. Chỉ số mô tả phản ứng của lập trình viên, còn độ đúng được đánh giá bằng nhãn kỹ thuật \cite[trang chiếu~4, 6--7]{nhom7baocao3}.
+
+Slide ghi thời gian lượt xây dựng Jenkins và số token ước tính. Phần thời gian CI tăng thêm cần phép đo so với CI khi chưa có bot. Thời gian từ sự kiện PR đến bình luận, phân vị thứ 90 và chi phí tiền trên mỗi PR chưa có trong số liệu báo cáo. Phụ lục~\ref{app:khao-sat} lưu bảng câu hỏi dự kiến để thu thêm ý kiến lập trình viên.
 
 \section{Thống kê}
 \label{sec:thong-ke}
-\TODO{Proposal mục 7.7.}
+Mỗi tỉ lệ thực nghiệm sẽ đi kèm số đếm, mẫu số và khoảng tin cậy Wilson 95\% khi đủ điều kiện áp dụng. Phép kiểm McNemar chính xác dùng các ca mà hai cách đưa ra quyết định khác nhau trên cùng cảnh báo, với số ca bất đồng được trình bày cùng giá trị kiểm định. Hệ số kappa của Cohen được tính trên hai lượt gán nhãn độc lập trước phân xử. Vì cảnh báo trong một PR có thể phụ thuộc lẫn nhau, nhóm dự kiến kiểm tra độ nhạy bằng lấy mẫu lại theo cụm PR.
+
+Tỉ lệ xử lý tại Z được trình bày mô tả kèm số đếm và khoảng tin cậy Wilson 95\%. Hiện chưa có mốc cảnh báo tự biến mất trên PR lịch sử để so sánh. Nếu bổ sung đủ dữ liệu từ Z và phép kiểm tra theo CVE, giao thức dự kiến dùng hệ số Kendall $\tau$ để đối chiếu thứ hạng.
 
 \section{Hiệu chuẩn bằng CVE}
 \label{sec:hieu-chuan}
-\TODO{Proposal mục 7.8, dữ liệu Vul4J \cite{bui2022vul4j}.}
+Phép kiểm tra bổ sung dự kiến dùng 30 cặp phiên bản lỗi và đã vá, lấy từ Vul4J và các trường hợp Java công bố gần đây \cite{bui2022vul4j}. Với mỗi cặp, nhóm sẽ chấm riêng cảnh báo liên quan đến lỗ hổng đích. Một cách đạt trên cặp khi còn giữ cảnh báo tương ứng ở bản lỗi và không báo lỗi đó ở bản vá. Bảng kết quả sẽ tách ca bộ quét không phát hiện được ở bản lỗi để phân biệt giới hạn phát hiện với quyết định của bộ lọc.
+
+Thông tin đưa vào mô hình sẽ được trình bày trung tính và bỏ mã CVE. Kết quả ở các nhóm thời điểm công bố được dùng để xem xét khả năng mô hình từng gặp trường hợp đó. Chênh lệch giữa các nhóm cũng có thể đến từ độ khó hoặc loại lỗ hổng. Tập CVE phục vụ kiểm tra bổ sung sau khi cấu hình đã được chọn.
 
 \section{Tiêu chí kết luận đáng dùng}
 \label{sec:tieu-chi}
-\TODO{Proposal mục 7.9.}
+Đề cương đề xuất thu gọn ít nhất 50\% cảnh báo sai, thu gọn nhầm không quá 10\% cảnh báo thật, thời gian CI bổ sung có trung vị không quá 15 phút và chi phí mỗi PR nằm trong ngân sách được chấp nhận. Báo cáo lần~3 còn đối chiếu hai tiêu chí hành vi: tỉ lệ sửa cao hơn tỉ lệ cảnh báo tự biến mất trên PR cũ và tỉ lệ báo sai hiệu dụng dưới 10\% \cite[trang chiếu~4, 7]{nhom7baocao3}. Kết luận chung cần đủ bằng chứng về cả hành vi, độ đúng và chi phí.

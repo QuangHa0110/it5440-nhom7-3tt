@@ -1,6 +1,7 @@
 % Báo cáo đầy đủ tiểu luận IT5440, đề tài 3TT, nhóm 7.
 % Biên dịch bằng XeLaTeX: latexmk -xelatex main.tex  (xem README.md).
 % Quy cách theo "Hướng dẫn làm và nộp tiểu luận môn học IT5440" mục III.1.
+\RequirePackage{fix-cm}
 \documentclass[12pt,a4paper,oneside]{report}
 
 \usepackage{fontspec}
@@ -84,12 +85,13 @@
 \begin{document}
 
 \input{front/cover}
-\input{front/cam-ket}
-
 \pagenumbering{roman}
-\setcounter{page}{1}
+\input{front/cam-ket}
+\begingroup
+\setstretch{0.82}
 \tableofcontents
 \clearpage
+\endgroup
 \listoftables
 \clearpage
 \listoffigures
@@ -110,10 +112,12 @@
 
 \bibliographystyle{IEEEtran}
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
 \bibliography{references}
 
 \appendix
+\renewcommand{\chaptername}{\appendixname}
 \input{chapters/phu-luc}
 
 \end{document}

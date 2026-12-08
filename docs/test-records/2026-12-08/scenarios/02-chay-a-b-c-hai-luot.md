@@ -12,4 +12,25 @@
 
 ## Thực hiện và kết quả
 
-Chưa chạy.
+Máy chạy checkout tag `synth-freeze-1`, dựng lại 6 repo từ thư mục mẫu. SHA của 24 cặp base/head trùng với bản dựng
+trên máy cá nhân. Lượt 1 chạy 12:24–13:02, lượt 2 chạy 12:55–13:10 (+07), 2–4 PR song song. Lệnh mỗi PR:
+
+```bash
+tools/triage.sh run --repo <build>/<repo> --repo-alias <repo> --base <base> --head <head> --pr=<số> \
+  --variants B,C --no-secrets --snippet-radius 40 --display C --budget-pr-tokens 3000000 \
+  --db data/raw/synth/<lượt>-<repo>.sqlite --out data/raw/synth/<lượt>/<repo>-<số>
+```
+
+| Mong đợi | Thực tế | Đạt |
+|---|---|---|
+| Mọi PR có `triage-result.json` ở cả hai lượt | 24/24 ở mỗi lượt | Có |
+| Không lượt nào `failed` | Lượt 1: 15 `ok`, 9 `degraded`. Lượt 2: 14 `ok`, 10 `degraded` | Có |
+| Mỗi cảnh báo có một nhãn B và một nhãn C ở mỗi lượt | 159/159 cảnh báo có nhận định B và C. 19 cảnh báo ở lượt 1 và 20 ở lượt 2 có ít nhất một nhận định không có câu trả lời của mô hình: HTTP 403 do WAF trước cổng LLM chặn theo nội dung, cộng một nhãn C bị cắt cụt ở lượt 2 | Một phần |
+
+**Kết luận: Đạt một phần.** Các PR `degraded` đều do nhận định lỗi nói trên, không do quét. Nhận định lỗi rơi về
+"chưa rõ" hoặc "sai dạng", cảnh báo vẫn hiện. Báo cáo tính thêm chỉ số trên tập cảnh báo mà cả B và C đều có câu trả
+lời. Số liệu: [kết quả](../results/ket-qua-repo-tu-tao.md). Nguyên nhân 403:
+[devlog](../../../devlog/2026-12-08-waf-cong-llm-chan-ma-co-mau-tan-cong.md).
+
+Hai lần khởi chạy lượt 1 trước đó bị dừng: lần đầu vì token cổng sắp hết hạn, lần sau vì 6 PR song song bị HTTP 429.
+Kết quả hai lần đó cất riêng, không chấm. Lượt 1 chính thức dùng SQLite mới.

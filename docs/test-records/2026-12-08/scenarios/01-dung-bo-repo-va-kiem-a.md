@@ -3,7 +3,7 @@
 | Trường | Nội dung |
 |---|---|
 | Mục tiêu | Có 6 repo Java × 4 PR với đáp án quyết định lúc viết mã, và mọi cảnh báo mới của A đều khớp một vị trí trong đáp án, trước khi chạy B, C. |
-| Tiền điều kiện | Kế hoạch P20 (`docs/plans/active/2026-12-08-p20-so-lieu-repo-tu-tao-sonnh.md`). Bộ luật `p/default` khớp `configs/semgrep/rulesets.lock`. |
+| Tiền điều kiện | Kế hoạch P20 (`docs/plans/done/2026-12-08-p20-so-lieu-repo-tu-tao-sonnh.md`). Bộ luật `p/default` khớp `configs/semgrep/rulesets.lock`. |
 | Dữ liệu | `demo/synthetic-java/<repo>/` gồm `base/`, `prs/NN-<slug>/` và `answer-key.yml`. Repo được dựng bằng `python -m pr_triage.evaluation.synthetic build`, ngày commit cố định nên SHA tái lập được. |
 | Cách kiểm | Với từng PR: `pr-triage run --variants none --no-secrets` (chỉ A, không gọi LLM), rồi `synthetic score` khớp cảnh báo với đáp án theo file, CWE và dòng neo. |
 | Kết quả mong đợi | Mọi vị trí gieo được A báo; 0 cảnh báo không khớp; tổng ≥ 100 cảnh báo, ≥ 35 cảnh báo là lỗi thật. |

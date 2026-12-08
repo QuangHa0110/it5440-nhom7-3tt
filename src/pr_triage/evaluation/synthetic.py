@@ -48,6 +48,15 @@ NEAR_LINES = (
 )
 GIT_ID = ("Synthetic Dev", "dev@example.org")
 RETRY_DIR = re.compile(r"^retry-\d+$")  # lần chạy lại một PR, nằm trong thư mục kết quả của PR đó
+# Tỉ lệ cảnh báo sai nền để ngoại suy lượt đọc tiết kiệm: proposal mục RQ2 (22%, 76%, 92%) và RQ1
+# của đánh giá mã nguồn mở (docs/test-records/2026-11-18/results/03-ket-qua-danh-gia-oss.md).
+# Tỉ lệ nền của bộ mẫu do người thiết kế chọn, nên không dùng nó để suy ra lợi ích thực tế.
+REFERENCE_BASE_FP = (
+    ("22,2% — Idan và cộng sự [1]", 0.222),
+    ("76% — Du và cộng sự, Tencent [6]", 0.76),
+    ("88,4% — đánh giá mã nguồn mở của nhóm 2026-11-18 (99/112)", 99 / 112),
+    ("92% — Sifting the Noise [5], OWASP Benchmark", 0.92),
+)
 TRANSPORT_ERROR = "llm_error:"  # lỗi gọi cổng LLM (mạng, 403, 429): chưa có câu trả lời của mô hình
 
 
@@ -628,7 +637,7 @@ def to_markdown(report: dict[str, Any]) -> str:
             lines.append(f"| Token mỗi cảnh báo (B và C cộng lại) | {r['tokens_per_alert']:,.0f} |")
         lines += [
             "",
-            "| Cách | Giữ / loại / chưa rõ | FP-removal | TP-loss "
+            "| Cách | Giữ / loại / chưa rõ / sai dạng | FP-removal | TP-loss "
             "| Lượt đọc tiết kiệm / lỗi mất | Lỗi gọi |",
             "|---|---|---|---|---|---|",
         ]
@@ -637,7 +646,8 @@ def to_markdown(report: dict[str, Any]) -> str:
             lab = s["labels"]
             ratio = s["reads_saved_per_tp_lost"]
             lines.append(
-                f"| {v} | {lab['likely_true']} / {lab['likely_false']} / {lab['unknown']} | "
+                f"| {v} | {lab['likely_true']} / {lab['likely_false']} / {lab['unknown']} "
+                f"/ {lab['invalid']} | "
                 f"{_pct(s['fp_removal'])} | {_pct(s['tp_loss'])} | "
                 f"{'không mất lỗi nào' if ratio is None else f'{ratio:.1f}'} | {s['errors']} |"
             )
@@ -648,24 +658,41 @@ def to_markdown(report: dict[str, Any]) -> str:
             f"p = {m['p']:.3g}.",
             "",
         ]
+        lines += [
+            "Lượt đọc tiết kiệm trên mỗi lỗi thật bị mất, ngoại suy theo tỉ lệ cảnh báo sai nền "
+            "khác (FP-removal và TP-loss của lượt này):",
+            "",
+            "| Tỉ lệ nền | B | C |",
+            "|---|---|---|",
+        ]
+        for label, base in REFERENCE_BASE_FP:
+            cells = []
+            for v in LLM_VARIANTS:
+                s = r["variants"][v]
+                x = reads_saved_per_tp_lost(base, s["fp_removal"]["value"], s["tp_loss"]["value"])
+                cells.append("không mất lỗi nào" if x is None else f"{x:.1f}")
+            lines.append(f"| {label} | {cells[0]} | {cells[1]} |")
+        lines.append("")
         we, ans = r["with_error"], r["answered"]
         if we["alerts"]:
             rules = ", ".join(f"{k} {n}" for k, n in sorted(we["by_rule"].items()))
             lines += [
-                f"Cảnh báo có ít nhất một nhận định lỗi (rơi về chưa rõ, cảnh báo vẫn hiện): "
+                "Cảnh báo có ít nhất một nhận định lỗi "
+                f"(không có nhãn của mô hình, cảnh báo vẫn hiện): "
                 f"{we['alerts']}, trong đó {we['true']} lỗi thật. Theo luật: {rules}.",
                 "",
                 f"Chỉ tính {ans['alerts']} cảnh báo cả B và C đều có câu trả lời của mô hình "
                 f"({ans['true']} lỗi thật):",
                 "",
-                "| Cách | Giữ / loại / chưa rõ | FP-removal | TP-loss |",
+                "| Cách | Giữ / loại / chưa rõ / sai dạng | FP-removal | TP-loss |",
                 "|---|---|---|---|",
             ]
             for v in LLM_VARIANTS:
                 s = ans["variants"][v]
                 lab = s["labels"]
                 lines.append(
-                    f"| {v} | {lab['likely_true']} / {lab['likely_false']} / {lab['unknown']} | "
+                    f"| {v} | {lab['likely_true']} / {lab['likely_false']} / {lab['unknown']} "
+                    f"/ {lab['invalid']} | "
                     f"{_pct(s['fp_removal'])} | {_pct(s['tp_loss'])} |"
                 )
             am = ans["mcnemar_b_c"]

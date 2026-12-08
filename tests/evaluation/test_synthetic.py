@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -71,7 +72,7 @@ def result(
     labels: dict[str, tuple[str, str]],
     duration: float = 10.0,
     status: str = "ok",
-) -> dict:
+) -> dict[str, Any]:
     verdicts = []
     for fid, *_ in findings:
         verdicts.append(
@@ -256,7 +257,7 @@ def test_score_rates_mcnemar_and_stability(tmp_path: Path) -> None:
     assert len((out / "alerts.tsv").read_text("utf-8").splitlines()) == 1 + 8
 
 
-def _set(res: dict, fid: str, variant: str, **kw: object) -> None:
+def _set(res: dict[str, Any], fid: str, variant: str, **kw: object) -> None:
     for v in res["result"]["verdicts"]:
         if (v["finding_id"], v["variant"]) == (fid, variant):
             v.update(kw)

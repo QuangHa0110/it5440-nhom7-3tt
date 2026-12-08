@@ -57,7 +57,7 @@ spots:
   - {id: s-2, pr: 2, file: src/app/Login.java, anchor: 'getInstance("MD5");', cwe: CWE-328,
      truth: true,
      reason: MD5 băm mật khẩu}
-  - {id: s-3, pr: 2, file: src/app/Login.java, anchor: "digest(body)", cwe: CWE-328, truth: false,
+  - {id: s-3, pr: 2, file: src/app/Login.java, anchor: ["digest(body)"], cwe: CWE-328, truth: false,
      reason: MD5 chỉ làm ETag}
 """,
     )
@@ -123,7 +123,7 @@ def result(
 
 def test_load_spots_resolves_anchor_lines(tmp_path: Path) -> None:
     spots = {s.id: s for s in syn.load_spots(make_corpus(tmp_path))}
-    assert (spots["s-1"].line, spots["s-2"].line, spots["s-3"].line) == (5, 5, 9)
+    assert (spots["s-1"].lines, spots["s-2"].lines, spots["s-3"].lines) == ((5,), (5,), (9,))
     assert spots["s-3"].truth is False
 
 
@@ -138,6 +138,12 @@ spots:
      reason: r}}
 """
     with pytest.raises(syn.CorpusError, match=message):
+        syn.load_spots(make_corpus(tmp_path, key))
+
+
+def test_key_rejects_broken_yaml(tmp_path: Path) -> None:
+    key = 'repo: shop\nspots:\n  - id: a\n    reason: "mở ngoặc" rồi viết tiếp\n'
+    with pytest.raises(syn.CorpusError, match="YAML sai cú pháp"):
         syn.load_spots(make_corpus(tmp_path, key))
 
 
@@ -182,9 +188,10 @@ def test_build_makes_branch_per_pr_and_reproducible_shas(tmp_path: Path) -> None
 
 
 def test_match_spot_inside_near_and_ambiguous() -> None:
-    a = syn.Spot("a", "r", 1, "F.java", 10, ("CWE-89",), True, "")
-    b = syn.Spot("b", "r", 1, "F.java", 14, ("CWE-89",), False, "")
-    cookie = syn.Spot("c", "r", 1, "F.java", 30, ("CWE-614", "CWE-1004"), False, "")
+    a = syn.Spot("a", "r", 1, "F.java", (10,), ("CWE-89",), True, "")
+    b = syn.Spot("b", "r", 1, "F.java", (14,), ("CWE-89",), False, "")
+    cookie = syn.Spot("c", "r", 1, "F.java", (30, 26), ("CWE-614", "CWE-1004"), False, "")
+    assert syn.match_spot([a, cookie], "F.java", 26, 26, "CWE-614") is cookie  # dòng neo phụ
     assert syn.match_spot([a, cookie], "F.java", 30, 30, "CWE-1004") is cookie
     assert syn.match_spot([a, cookie], "F.java", 9, 9, "CWE-113") is None  # gần a nhưng khác CWE
     assert syn.match_spot([a], "F.java", 10, 10, "") is a  # cảnh báo không có CWE: chỉ xét vị trí

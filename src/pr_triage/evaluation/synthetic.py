@@ -10,8 +10,9 @@ Cấu trúc thư mục mẫu:
     <repo>/answer-key.yml              mỗi vị trí gieo một mục (id, pr, file, anchor, cwe, truth,
                                        reason)
 
-`anchor` là chuỗi nằm trên đúng một dòng của file ở phía head của PR; dòng đó là dòng công cụ
-quét được kỳ vọng báo.
+`anchor` là chuỗi (hoặc danh sách chuỗi) nằm trên đúng một dòng của file ở phía head của PR;
+dòng đó là dòng công cụ quét được kỳ vọng báo. Một vị trí có thể sinh vài cảnh báo ở vài dòng
+(ví dụ cookie: dòng tạo và dòng gắn vào response), nên được phép có nhiều chuỗi neo.
 Mỗi PR là một nhánh `pr/<NN>-<slug>` tách từ main, số PR là `NN`.
 
     python -m pr_triage.evaluation.synthetic build --corpus demo/synthetic-java --out data/raw/synth
@@ -58,7 +59,7 @@ class Spot:
     repo: str
     pr: int
     file: str
-    line: int
+    lines: tuple[int, ...]  # dòng của từng chuỗi neo; dòng đầu là dòng chính
     cwe: tuple[
         str, ...
     ]  # một vị trí có thể sinh vài cảnh báo khác CWE (ví dụ cookie: 614, 1004, 319)
@@ -122,6 +123,14 @@ def anchor_line(path: Path, anchor: str) -> int:
     return hits[0]
 
 
+def _anchors(raw: Any) -> list[str]:
+    items = raw if isinstance(raw, list) else [raw]
+    out = [str(x) for x in items if str(x)]
+    if not out:
+        raise CorpusError("anchor không được rỗng")
+    return out
+
+
 def _cwes(raw: Any) -> tuple[str, ...]:
     items = raw if isinstance(raw, list) else [raw]
     out = tuple(str(x).strip() for x in items if str(x).strip())
@@ -136,7 +145,10 @@ def load_spots(corpus: Path) -> list[Spot]:
         key = corpus / repo / "answer-key.yml"
         if not key.is_file():
             raise CorpusError(f"{repo}: thiếu answer-key.yml")
-        doc = yaml.safe_load(key.read_text("utf-8")) or {}
+        try:
+            doc = yaml.safe_load(key.read_text("utf-8")) or {}
+        except yaml.YAMLError as exc:
+            raise CorpusError(f"{key}: YAML sai cú pháp: {exc}") from None
         if doc.get("repo") != repo:
             raise CorpusError(f"{key}: trường repo phải là {repo!r}")
         prs = {p.number: p for p in pull_requests(corpus, repo)}
@@ -157,7 +169,7 @@ def load_spots(corpus: Path) -> list[Spot]:
                     repo=repo,
                     pr=pr.number,
                     file=raw["file"],
-                    line=anchor_line(path, str(raw["anchor"])),
+                    lines=tuple(anchor_line(path, str(a)) for a in _anchors(raw["anchor"])),
                     cwe=cwes,
                     truth=raw["truth"],
                     reason=str(raw["reason"]).strip(),
@@ -167,7 +179,7 @@ def load_spots(corpus: Path) -> list[Spot]:
     dup = sorted(k for k, n in Counter(ids).items() if n > 1)
     if dup:
         raise CorpusError(f"id bị trùng trong đáp án: {dup}")
-    places = Counter((s.repo, s.pr, s.file, s.line) for s in spots)
+    places = Counter((s.repo, s.pr, s.file, ln) for s in spots for ln in s.lines)
     clash = [k for k, n in places.items() if n > 1]
     if clash:
         raise CorpusError(f"hai vị trí gieo cùng một dòng: {clash}")
@@ -276,18 +288,22 @@ class RunInfo:
     finish_errors: int
 
 
+def _gap(spot: Spot, line: int) -> int:
+    return min(abs(ln - line) for ln in spot.lines)
+
+
 def match_spot(
     spots: Sequence[Spot], file: str, line_start: int, line_end: int, cwe: str = ""
 ) -> Spot | None:
     """Vị trí gieo của một cảnh báo: cùng file, cùng CWE (nếu cảnh báo có CWE), dòng neo nằm trong
     khoảng dòng của cảnh báo, hoặc cách dòng bắt đầu tối đa `NEAR_LINES` dòng."""
     same = [s for s in spots if s.file == file and (not cwe or cwe in s.cwe)]
-    inside = [s for s in same if line_start <= s.line <= line_end]
-    pool = inside or [s for s in same if abs(s.line - line_start) <= NEAR_LINES]
+    inside = [s for s in same if any(line_start <= ln <= line_end for ln in s.lines)]
+    pool = inside or [s for s in same if _gap(s, line_start) <= NEAR_LINES]
     if not pool:
         return None
-    pool.sort(key=lambda s: abs(s.line - line_start))
-    if len(pool) > 1 and abs(pool[0].line - line_start) == abs(pool[1].line - line_start):
+    pool.sort(key=lambda s: _gap(s, line_start))
+    if len(pool) > 1 and _gap(pool[0], line_start) == _gap(pool[1], line_start):
         raise CorpusError(f"{file}:{line_start}: khớp nhiều vị trí gieo {[s.id for s in pool]}")
     return pool[0]
 

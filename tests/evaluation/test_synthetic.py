@@ -232,7 +232,13 @@ def test_score_rates_mcnemar_and_stability(tmp_path: Path) -> None:
         2,
     )
     assert (c["fp_removal"]["k"], c["tp_loss"]["k"]) == (0, 0)
-    assert b["labels"] == {"likely_true": 1, "likely_false": 2, "unknown": 0, "missing": 0}
+    assert b["labels"] == {
+        "likely_true": 1,
+        "likely_false": 2,
+        "unknown": 0,
+        "invalid": 0,
+        "missing": 0,
+    }
     assert r["mcnemar_b_c"]["only_b"] == 1 and r["mcnemar_b_c"]["only_c"] == 1
     assert r["duration_s"] == {"median": 8.0, "max": 12.0}
     assert r["tokens_per_pr_with_alerts"]["total"] == 4 * 2 * 120
@@ -282,6 +288,12 @@ def test_retry_replaces_only_transport_errors(tmp_path: Path) -> None:
     assert i.duration_s == 320.0
     # Token: lần đầu 3 lời gọi có token (lời gọi lỗi 403 tính 20 token ra) + lần sau 2 lời gọi mới.
     assert i.tokens == (3 * 120 + 20) + 2 * 120
+    st = syn.run_stats(alerts, infos)
+    assert (st["retried_verdicts"], st["prs_retried"]) == (1, 1)
+    assert st["with_error"] == {"alerts": 1, "true": 0, "by_rule": {"use-of-md5": 1}}
+    assert (st["answered"]["alerts"], st["answered"]["true"]) == (1, 1)  # chỉ còn f2
+    assert st["variants"]["B"]["labels"]["invalid"] == 1
+    assert st["variants"]["C"]["transport_errors"] == 0  # lỗi 403 đã được chạy lại
 
     _set(retry, "f3", "C", label="likely_true")  # nhãn đã có mà đổi: không dùng chung cache
     write(run / "shop-2/retry-1/triage-result.json", json.dumps(retry))

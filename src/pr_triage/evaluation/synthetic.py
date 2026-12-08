@@ -42,7 +42,7 @@ from pr_triage.evaluation.metrics import mcnemar_exact, reads_saved_per_tp_lost,
 
 PR_DIR = re.compile(r"^(\d{2})-[a-z0-9-]+$")
 LLM_VARIANTS = ("B", "C")
-LABELS = ("likely_true", "likely_false", "unknown")
+LABELS = ("likely_true", "likely_false", "unknown", "invalid")
 NEAR_LINES = (
     2  # cảnh báo không phủ dòng neo vẫn khớp nếu dòng bắt đầu cách neo tối đa chừng này dòng
 )
@@ -458,6 +458,9 @@ def variant_stats(alerts: Sequence[Alert], v: str) -> dict[str, Any]:
         "unknown_on_tp": _prop(sum(a.labels.get(v) == "unknown" for a in tp), len(tp)),
         "reads_saved_per_tp_lost": reads_saved_per_tp_lost(base_fp, fp_rate, tp_rate),
         "errors": sum(1 for a in alerts if v in a.errors),
+        "transport_errors": sum(
+            1 for a in alerts if a.errors.get(v, "").startswith(TRANSPORT_ERROR)
+        ),
     }
 
 
@@ -466,6 +469,9 @@ def run_stats(alerts: Sequence[Alert], infos: Sequence[RunInfo]) -> dict[str, An
     tp = sum(a.truth is True for a in scored)
     only_b = sum(_correct(a, "B") and not _correct(a, "C") for a in scored)
     only_c = sum(_correct(a, "C") and not _correct(a, "B") for a in scored)
+    # Cảnh báo cả B và C đều có câu trả lời của mô hình: so sánh B với C không lẫn lỗi cổng LLM.
+    answered = [a for a in scored if not any(v in a.errors for v in LLM_VARIANTS)]
+    blocked = [a for a in scored if any(v in a.errors for v in LLM_VARIANTS)]
     durations = [i.duration_s for i in infos]
     with_alerts = {(a.repo, a.pr) for a in alerts}
     tokens_alert_prs = [i.tokens for i in infos if (i.repo, i.pr) in with_alerts]
@@ -483,6 +489,12 @@ def run_stats(alerts: Sequence[Alert], infos: Sequence[RunInfo]) -> dict[str, An
         "models": sorted({i.model for i in infos if i.model}),
         "variants": {v: variant_stats(scored, v) for v in LLM_VARIANTS},
         "mcnemar_b_c": {"only_b": only_b, "only_c": only_c, "p": mcnemar_exact(only_b, only_c)},
+        "with_error": {
+            "alerts": len(blocked),
+            "true": sum(a.truth is True for a in blocked),
+            "by_rule": dict(Counter(a.rules[0] if a.rules else "" for a in blocked)),
+        },
+        "answered": _answered_stats(answered),
         "duration_s": {
             "median": statistics.median(durations) if durations else None,
             "max": max(durations, default=None),
@@ -494,6 +506,17 @@ def run_stats(alerts: Sequence[Alert], infos: Sequence[RunInfo]) -> dict[str, An
         },
         "tokens_per_alert": (sum(i.tokens for i in infos) / len(alerts)) if alerts else None,
         "cost_usd": sum(i.cost_usd for i in infos),
+    }
+
+
+def _answered_stats(alerts: Sequence[Alert]) -> dict[str, Any]:
+    only_b = sum(_correct(a, "B") and not _correct(a, "C") for a in alerts)
+    only_c = sum(_correct(a, "C") and not _correct(a, "B") for a in alerts)
+    return {
+        "alerts": len(alerts),
+        "true": sum(a.truth is True for a in alerts),
+        "variants": {v: variant_stats(alerts, v) for v in LLM_VARIANTS},
+        "mcnemar_b_c": {"only_b": only_b, "only_c": only_c, "p": mcnemar_exact(only_b, only_c)},
     }
 
 
@@ -625,6 +648,33 @@ def to_markdown(report: dict[str, Any]) -> str:
             f"p = {m['p']:.3g}.",
             "",
         ]
+        we, ans = r["with_error"], r["answered"]
+        if we["alerts"]:
+            rules = ", ".join(f"{k} {n}" for k, n in sorted(we["by_rule"].items()))
+            lines += [
+                f"Cảnh báo có ít nhất một nhận định lỗi (rơi về chưa rõ, cảnh báo vẫn hiện): "
+                f"{we['alerts']}, trong đó {we['true']} lỗi thật. Theo luật: {rules}.",
+                "",
+                f"Chỉ tính {ans['alerts']} cảnh báo cả B và C đều có câu trả lời của mô hình "
+                f"({ans['true']} lỗi thật):",
+                "",
+                "| Cách | Giữ / loại / chưa rõ | FP-removal | TP-loss |",
+                "|---|---|---|---|",
+            ]
+            for v in LLM_VARIANTS:
+                s = ans["variants"][v]
+                lab = s["labels"]
+                lines.append(
+                    f"| {v} | {lab['likely_true']} / {lab['likely_false']} / {lab['unknown']} | "
+                    f"{_pct(s['fp_removal'])} | {_pct(s['tp_loss'])} |"
+                )
+            am = ans["mcnemar_b_c"]
+            lines += [
+                "",
+                f"McNemar trên tập này: chỉ B đúng {am['only_b']}, chỉ C đúng {am['only_c']}, "
+                f"p = {am['p']:.3g}.",
+                "",
+            ]
     if "stability" in report:
         st = report["stability"]
         lines += [

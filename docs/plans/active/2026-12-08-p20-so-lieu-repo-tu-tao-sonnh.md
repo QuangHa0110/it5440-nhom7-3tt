@@ -1,6 +1,6 @@
 # P20. Số liệu A, B, C trên bộ repo Java tự tạo có lỗi gieo — phần của sonnh
 
-- **Status:** queued
+- **Status:** active
 - **Người làm:** sonnh (với Claude Code)
 - **Đóng:** khoảng trống "nhãn tham chiếu do AI gán" và "số liệu mỏng" trong nhận xét của giảng viên ngày 07/12/2026
 - **Quyết định cho phép:** đề nghị trong nhóm ngày 07/12/2026 (mỗi người tự tạo vài repo Java, mỗi repo 3–5 PR, chạy lấy số liệu)

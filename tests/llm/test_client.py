@@ -101,3 +101,12 @@ def test_config_repr_hides_key_and_from_env() -> None:
         }
     )
     assert (e.base_url, e.model, e.allow_external) == ("http://h/v1", "x", True)
+    assert e.max_tokens == 1500
+
+
+def test_max_tokens_from_env() -> None:
+    assert LlmConfig.from_env({"PR_TRIAGE_LLM_MAX_TOKENS": " 4000 "}).max_tokens == 4000
+    assert LlmConfig.from_env({"PR_TRIAGE_LLM_MAX_TOKENS": ""}).max_tokens == 1500
+    for bad in ("0", "-5", "nhiều", "1.5"):
+        with pytest.raises(ValueError, match="PR_TRIAGE_LLM_MAX_TOKENS"):
+            LlmConfig.from_env({"PR_TRIAGE_LLM_MAX_TOKENS": bad})

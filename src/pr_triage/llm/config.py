@@ -38,5 +38,20 @@ class LlmConfig:
             model=e.get("PR_TRIAGE_LLM_MODEL", ""),
             api_key=e.get("PR_TRIAGE_LLM_API_KEY", ""),
             allow_external=e.get("PR_TRIAGE_LLM_ALLOW_EXTERNAL", "0") in ("1", "true", "yes"),
+            max_tokens=_positive_int(e, "PR_TRIAGE_LLM_MAX_TOKENS", cls.max_tokens),
             json_mode=e.get("PR_TRIAGE_LLM_JSON_MODE", "0") in ("1", "true", "yes"),
         )
+
+
+def _positive_int(env: Mapping[str, str], name: str, default: int) -> int:
+    """Số nguyên dương từ biến môi trường; trống thì lấy mặc định, sai định dạng thì báo lỗi."""
+    raw = env.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError(f"{name} phải là số nguyên dương, nhận {raw!r}") from None
+    if value <= 0:
+        raise ValueError(f"{name} phải là số nguyên dương, nhận {raw!r}")
+    return value

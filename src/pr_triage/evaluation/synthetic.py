@@ -629,7 +629,8 @@ def to_markdown(report: dict[str, Any]) -> str:
             f"(khớp đáp án {r['alerts'] - r['unmatched']}) |",
             f"| Lỗi thật / cảnh báo sai | {r['true']} / {r['false']} |",
             f"| Tỉ lệ cảnh báo sai nền | {_pct(r['base_fp_rate'])} |",
-            f"| Trạng thái lượt chạy (sau khi chạy lại) | {r['status']} |",
+            f"| Trạng thái lượt chạy{' (sau khi chạy lại)' if r['prs_retried'] else ''} "
+            f"| {r['status']} |",
             f"| Thời gian mỗi lượt (trung vị / lâu nhất) | {r['duration_s']['median']:.0f} s / "
             f"{r['duration_s']['max']:.0f} s |",
         ]

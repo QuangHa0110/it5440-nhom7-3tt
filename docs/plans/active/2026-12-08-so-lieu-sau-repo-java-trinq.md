@@ -1,6 +1,6 @@
 # Đánh giá A, B, C trên sáu repo Java tự tạo của Trinq
 
-- **Status:** queued
+- **Status:** active
 - **Người làm:** Trinq
 - **Đóng:** đóng góp số liệu cho đợt quét mô phỏng của nhóm.
 - **Quyết định cho phép:** phân công đợt quét mô phỏng ngày 07/12/2026. Tham chiếu quy trình ở [PR #39](https://github.com/QuangHa0110/it5440-nhom7-3tt/pull/39).

@@ -14,7 +14,7 @@ proposal mục RQ2.
 
 | Mục | Giá trị |
 |---|---|
-| Khóa cấu hình | Tag cục bộ `synth-freeze-1` (commit `256c09c`), gắn trước lượt B, C đầu tiên. Máy chạy checkout đúng tag này |
+| Khóa cấu hình | Tag `synth-freeze-1-public` (commit `cda9579`). Máy chạy đã checkout commit `256c09c` qua tag cục bộ `synth-freeze-1`, gắn trước lượt B, C đầu tiên. Hai commit có cùng cây `demo/`, `src/`, `tests/`, `configs/` (cây `demo/synthetic-java` là `dad2c20f`), chỉ khác hai dòng tài liệu đã bỏ tên cổng LLM nội bộ. `256c09c` không đưa lên repo công khai |
 | Công cụ quét (A) | Semgrep CE 1.185.0, bộ `p/default` 1074 luật, `--no-secrets` |
 | B, C | Prompt `v1`, B bán kính 40 dòng, hiển thị theo C, trần 3.000.000 token mỗi PR |
 | Mô hình | Mô hình suy luận qua cổng LLM tương thích OpenAI, giống P17. Khác mô hình đã khóa ở `eval-freeze-1` vì máy chạy không có khóa cổng LLM của nhóm |

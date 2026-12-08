@@ -16,6 +16,9 @@
   lượt có nhận định không có câu trả lời của mô hình. Báo cáo tính thêm chỉ số trên tập cả B và C đều có câu trả lời.
   Semgrep lỗi `io_uring` khi chạy song song, xử lý bằng `EIO_BACKEND=posix`. Sau khi khóa chỉ sửa công cụ chấm (gộp
   lần chạy lại, tách cảnh báo có nhận định lỗi, ngoại suy theo tỉ lệ nền, đếm theo vị trí), không sửa mã mẫu hay đáp án.
+- **Ghi chú (2026-12-08):** trước khi push, lịch sử nhánh được dựng lại để bỏ tên cổng LLM nội bộ khỏi hai dòng
+  tài liệu và dùng email tác giả cá nhân. Tag cục bộ `synth-freeze-1` (`256c09c`) giữ nguyên, không push. Tag công
+  khai `synth-freeze-1-public` (`cda9579`) có cùng cây `demo/`, `src/`, `tests/`, `configs/`.
 - **Ghi ở:** [kết quả](../../test-records/2026-12-08/results/ket-qua-repo-tu-tao.md),
   [devlog WAF](../../devlog/2026-12-08-waf-cong-llm-chan-ma-co-mau-tan-cong.md),
   [devlog Semgrep](../../devlog/2026-12-08-semgrep-io-uring-khi-chay-song-song.md)

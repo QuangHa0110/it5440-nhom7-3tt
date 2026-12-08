@@ -12,7 +12,7 @@
 
 ## Thực hiện và kết quả
 
-Máy chạy checkout tag `synth-freeze-1`, dựng lại 6 repo từ thư mục mẫu. SHA của 24 cặp base/head trùng với bản dựng
+Máy chạy checkout tag cục bộ `synth-freeze-1` (commit `256c09c`; bản công khai là `synth-freeze-1-public`, cùng cây mã và đáp án), dựng lại 6 repo từ thư mục mẫu. SHA của 24 cặp base/head trùng với bản dựng
 trên máy cá nhân. Lượt 1 chạy 12:24–13:02, lượt 2 chạy 12:55–13:10 (+07), 2–4 PR song song. Lệnh mỗi PR:
 
 ```bash

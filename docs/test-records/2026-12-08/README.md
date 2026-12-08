@@ -1,7 +1,7 @@
 # Hồ sơ kiểm thử — 2026-12-08
 
 A, B, C trên bộ 6 repo Java tự tạo có lỗi gieo (kế hoạch P20). Đáp án quyết định lúc viết mã và khóa bằng tag
-`synth-freeze-1` trước lượt B, C đầu tiên. **Không phải dữ liệu công ty Z, không phải mã nguồn mở.**
+`synth-freeze-1-public` trước lượt B, C đầu tiên (xem mục 1 của [kết quả](results/ket-qua-repo-tu-tao.md)). **Không phải dữ liệu công ty Z, không phải mã nguồn mở.**
 
 | Mục | Kết luận |
 |---|---|

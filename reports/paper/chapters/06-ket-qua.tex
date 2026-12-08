@@ -2,7 +2,7 @@
 \label{ch:ket-qua}
 % Nguồn: slide báo cáo lần 3 và hồ sơ đối chứng D2 trong kho nộp bài.
 
-Chương này trình bày số liệu sơ bộ của đợt thử hai tuần tại \congtyZ{} và kết quả đối chứng D2 trên OWASP BenchmarkJava. Số liệu tại công ty được nhóm đếm tay và báo cáo trong slide lần~3. Đối chứng D2 dùng tập kiểm thử có đáp án và cấu hình riêng.
+Chương này trình bày số liệu sơ bộ do nhóm đếm tay trong đợt thử hai tuần tại \congtyZ{} và kết quả đối chứng D2 trên OWASP BenchmarkJava. Đối chứng D2 dùng tập kiểm thử có đáp án và cấu hình riêng.
 
 \section{RQ1: Hiện trạng cảnh báo}
 \label{sec:kq-rq1}
@@ -30,7 +30,7 @@ Cảnh báo mới & 8 & 9 & 17 \\
 \label{tab:loai-canh-bao-z}
 \begin{tabularx}{\textwidth}{@{}Xlrr@{}}
 \toprule
-\textbf{Loại cảnh báo theo báo cáo tiến độ} & \textbf{Mã CWE} & \textbf{Tuần 1} & \textbf{Tuần 2} \\
+\textbf{Loại cảnh báo} & \textbf{Mã CWE} & \textbf{Tuần 1} & \textbf{Tuần 2} \\
 \midrule
 \texttt{crlf-injection-logs} & 93 & 4 & 0 \\
 \texttt{no-direct-response-writer} & 79 & 3 & 0 \\
@@ -47,7 +47,7 @@ Chèn truy vấn SQL & 89 & 0 & 1 \\
 \section{RQ2: Hiệu quả lọc của ba cách}
 \label{sec:kq-rq2}
 
-Tại \congtyZ{}, cách A cung cấp tập 17~cảnh báo mới. Cả B và C đều không thu gọn cảnh báo nào trong tập này. C có thêm một nhận định có kết luận so với B. Bảng~\ref{tab:ket-qua-rq2} ghi phân bố đầu ra trên cùng tập cảnh báo. Chưa có nhãn để đánh giá độ đúng của các nhận định hoặc xác định số cảnh báo thật trong mẫu. Đợt thử cũng chưa cung cấp so sánh mô hình tại chỗ và mô hình bên ngoài trên cùng dữ liệu.
+Tại \congtyZ{}, cách A cung cấp tập 17~cảnh báo mới. Cả B và C đều không thu gọn cảnh báo nào trong tập này. C có thêm một nhận định có kết luận so với B. Bảng~\ref{tab:ket-qua-rq2} ghi phân bố đầu ra trên cùng tập cảnh báo. Chưa có nhãn để đánh giá độ đúng của các nhận định hoặc xác định số cảnh báo thật trong mẫu. Nhóm chưa so sánh mô hình chạy tại chỗ với mô hình chạy trên hạ tầng đám mây trên cùng dữ liệu.
 
 \begin{table}[htbp]
 \centering\small
@@ -93,12 +93,12 @@ Trong 17~cảnh báo đã hiển thị, nhóm ghi nhận 14~cảnh báo được
 \label{tab:ket-qua-rq3}
 \begin{tabularx}{\textwidth}{@{}XX@{}}
 \toprule
-\textbf{Chỉ số} & \textbf{Giá trị theo báo cáo tiến độ} \\
+\textbf{Chỉ số} & \textbf{Giá trị ghi nhận} \\
 \midrule
 Ghi nhận sửa trước khi hợp nhất & 14/17 (82\%, khoảng tin cậy 59--94\%) \\
 Tác giả PR phản hồi là báo nhầm & 2/17 \\
 Bị bỏ qua & 1/17 \\
-Báo sai hiệu dụng theo định nghĩa của slide & 3/17 (18\%, khoảng tin cậy 6--41\%) \\
+Báo sai hiệu dụng & 3/17 (18\%, khoảng tin cậy 6--41\%) \\
 Thời gian lượt chạy Jenkins & Khoảng 5--10 phút, lâu nhất 14 phút \\
 Lượng token ước tính & Khoảng 10\,000--20\,000 token trên mỗi PR \\
 Chi phí tiền trên mỗi PR & Chưa tách được từ gói Claude \\
@@ -106,7 +106,7 @@ Chi phí tiền trên mỗi PR & Chưa tách được từ gói Claude \\
 \end{tabularx}
 \end{table}
 
-Hai phản hồi báo nhầm là ý kiến của tác giả PR. Báo cáo tiến độ ghi nhận thời gian lượt chạy Jenkins, còn mức thời gian CI tăng thêm, phân vị thứ 90 và độ trễ từ lúc PR phát sinh sự kiện tới lúc có bình luận chưa được đo trong số liệu này.
+Hai phản hồi báo nhầm là ý kiến của tác giả PR. Nhóm chưa có kết quả khảo sát hoặc phỏng vấn về đánh giá của lập trình viên. Số liệu thời gian đo toàn bộ lượt chạy Jenkins. Đợt thử chưa đo phần thời gian CI tăng thêm, phân vị thứ 90 của phần tăng thêm hay độ trễ từ sự kiện PR đến bình luận. Chi phí tiền trên mỗi PR chưa được xác định.
 
 \section{RQ4: Hiệu chuẩn bằng CVE}
 \label{sec:kq-rq4}

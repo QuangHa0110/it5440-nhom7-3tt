@@ -8,7 +8,7 @@ Phân tích tĩnh giúp phát hiện dấu hiệu lỗi bảo mật trước khi
 
 Khi lập trình viên gửi yêu cầu hợp nhất mã (\emph{pull request}, PR), bot dùng mô hình ngôn ngữ lớn (\emph{large language model}, LLM) để nhận định các cảnh báo mới của Semgrep. Bot có thể thu gọn cảnh báo có khả năng sai để giảm công đọc, với rủi ro làm giảm khả năng một cảnh báo thật được xem xét.
 
-Trong hai tuần chạy bot ở quy trình tích hợp liên tục (\emph{continuous integration}, CI) tại \congtyZ{}, nhóm ghi nhận 22~PR đã chạy và 17~cảnh báo mới trên 11~PR. Báo cáo lần~3 mô tả cảnh báo, hành động sau bình luận và thời gian vận hành. Độ đúng của bộ lọc trên mã công ty còn cần nhãn tham chiếu độc lập.
+Trong hai tuần chạy bot ở quy trình tích hợp liên tục (\emph{continuous integration}, CI) tại \congtyZ{}, nhóm ghi nhận 22~PR đã chạy và 17~cảnh báo mới trên 11~PR. Số liệu sơ bộ mô tả cảnh báo, cách lập trình viên xử lý cảnh báo và thời gian chạy Jenkins. Độ đúng của bộ lọc trên mã công ty còn cần nhãn tham chiếu độc lập.
 
 \section{Câu hỏi nghiên cứu}
 \label{sec:rq}
@@ -16,8 +16,8 @@ Nhóm đặt bốn câu hỏi nghiên cứu (\emph{research question}, RQ). RQ1 
 
 \begin{description}[leftmargin=2.2cm,style=nextline]
   \item[RQ1] Trên mã của công ty, công cụ quét báo bao nhiêu cảnh báo, bao nhiêu là sai, và lập trình viên hiện xử lý ra sao?
-  \item[RQ2] Mô hình ngôn ngữ lớn loại được bao nhiêu cảnh báo sai và loại nhầm bao nhiêu lỗi thật? Ngữ cảnh luồng dữ liệu có giúp không? Mô hình chạy trên máy khác mô hình cloud thế nào?
-  \item[RQ3] Cảnh báo hiển thị trên PR được xử lý ra sao? Có bằng chứng gì về thời gian chạy và chi phí vận hành?
+  \item[RQ2] Mô hình ngôn ngữ lớn loại được bao nhiêu cảnh báo sai và loại nhầm bao nhiêu lỗi thật? Ngữ cảnh luồng dữ liệu có giúp không? Mô hình chạy tại chỗ khác mô hình chạy trên hạ tầng đám mây thế nào?
+  \item[RQ3] Cảnh báo trên PR có được sửa không? Lập trình viên đánh giá ra sao? CI chậm thêm bao lâu, tốn bao nhiêu tiền?
   \item[RQ4] (phụ) Trên tập 30 cặp phiên bản theo CVE dự kiến, thứ tự ba cách có tương đồng với kết quả trên mã công ty không? Kết quả khác nhau thế nào giữa các nhóm thời điểm công bố?
 \end{description}
 

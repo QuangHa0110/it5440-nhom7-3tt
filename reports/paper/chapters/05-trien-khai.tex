@@ -4,11 +4,11 @@
 
 \section{Hiện trạng}
 \label{sec:hien-trang}
-Báo cáo tiến độ lần~2 mô tả đợt thử trên ba kho có ngôn ngữ chính là Java. Công ty quản lý mã trên máy chủ nội bộ và chạy CI bằng Jenkins. Bot bổ sung một bình luận tổng hợp trên PR trong luồng rà soát thông thường. Báo cáo lần~3 mở rộng số liệu từ một lên hai tuần quan sát. Số liệu được tổng hợp theo tuần và PR. Báo cáo lần~3 chưa cung cấp phân bố theo từng kho.
+Đợt thử bắt đầu trên ba kho có ngôn ngữ chính là Java. Công ty quản lý mã trên máy chủ nội bộ và chạy CI bằng Jenkins. Bot bổ sung một bình luận tổng hợp trên PR trong luồng rà soát thông thường. Nhóm tổng hợp số liệu sơ bộ trong hai tuần theo PR và theo tuần. Chưa có phân bố theo từng kho.
 
 \section{Các giai đoạn triển khai}
 \label{sec:giai-doan}
-Bảng~\ref{tab:giai-doan-trien-khai} đối chiếu lộ trình đề xuất với đợt thử đã báo cáo. Các mốc của đợt triển khai được trình bày theo tuần trong slide. Nhật ký và ngày bắt đầu, kết thúc cụ thể còn cần đối chiếu.
+Bảng~\ref{tab:giai-doan-trien-khai} đối chiếu lộ trình đề xuất với các giai đoạn đã thực hiện. Nhóm ghi nhận các mốc triển khai theo tuần. Nhật ký và ngày bắt đầu, kết thúc cụ thể còn cần đối chiếu.
 
 \begin{table}[htbp]
 \centering\small
@@ -16,10 +16,10 @@ Bảng~\ref{tab:giai-doan-trien-khai} đối chiếu lộ trình đề xuất v�
 \label{tab:giai-doan-trien-khai}
 \begin{tabularx}{\textwidth}{@{}lXX@{}}
 \toprule
-\textbf{Giai đoạn} & \textbf{Vai trò trong đề cương} & \textbf{Tình trạng theo báo cáo tiến độ} \\
+\textbf{Giai đoạn} & \textbf{Vai trò trong đề cương} & \textbf{Tình trạng triển khai} \\
 \midrule
-Phát lại lịch sử & Lấy mốc khi chưa có bot & Chưa thực hiện trong đợt báo cáo \\
-Chạy ngầm & Xử lý PR mới và lưu kết quả nội bộ & Báo cáo lần~2 ghi nhận nhóm vào thẳng giai đoạn bình luận \\
+Phát lại lịch sử & Lấy mốc khi chưa có bot & Chưa thực hiện trong đợt thử \\
+Chạy ngầm & Xử lý PR mới và lưu kết quả nội bộ & Nhóm chuyển thẳng sang chế độ chỉ bình luận \\
 Chỉ bình luận & Đưa cảnh báo vào quy trình rà soát PR & Chạy trên 22~PR trong hai tuần, không chặn hợp nhất mã \\
 \bottomrule
 \end{tabularx}
@@ -27,9 +27,9 @@ Chỉ bình luận & Đưa cảnh báo vào quy trình rà soát PR & Chạy tr�
 
 \section{Cài đặt}
 \label{sec:cai-dat}
-Nhóm chọn công việc Jenkins trung tâm để triển khai tại \congtyZ{}. Công việc nhận yêu cầu từ hệ thống quản lý mã, kiểm tra kho được phép, lấy hai bản mã, chạy lõi xử lý và đăng hoặc cập nhật bình luận. Cách cài tập trung giúp thêm hoặc bỏ kho bằng cấu hình chung. Báo cáo lần~3 mô tả GitHub App là đường chạy thử và trình diễn công khai của nhóm.
+Nhóm chọn công việc Jenkins trung tâm để triển khai tại \congtyZ{}. Công việc nhận yêu cầu từ hệ thống quản lý mã, kiểm tra kho được phép, lấy hai bản mã, chạy lõi xử lý và đăng hoặc cập nhật bình luận. Cách cài tập trung giúp thêm hoặc bỏ kho bằng cấu hình chung. Nhóm dùng GitHub App để chạy thử và trình diễn công khai.
 
-Trong cấu hình được nhóm trình bày, bot dùng bộ luật Semgrep \texttt{p/default} và gọi mô hình để ghi nhận định trên tập cảnh báo mới. Báo cáo lần~3 ghi nhận thời gian chạy trên Jenkins và mức dùng token ước tính. Việc hoàn thiện hồ sơ cấu hình và tách quyền cho các bước Jenkins được đưa vào kế hoạch trước khi mở rộng.
+Trong cấu hình thử nghiệm, bot dùng bộ luật Semgrep \texttt{p/default} và gọi mô hình để phân loại cảnh báo mới. Nhóm ghi nhận thời gian lượt chạy Jenkins và lượng token ước tính. Nhóm dự kiến hoàn thiện hồ sơ cấu hình và tách quyền cho các bước Jenkins trước khi mở rộng.
 
 \section{Công ty nhận được gì và điều kiện}
 \label{sec:cong-ty-nhan}

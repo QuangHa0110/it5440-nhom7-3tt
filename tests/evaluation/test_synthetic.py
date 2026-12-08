@@ -232,6 +232,7 @@ def test_score_rates_mcnemar_and_stability(tmp_path: Path) -> None:
         2,
     )
     assert (c["fp_removal"]["k"], c["tp_loss"]["k"]) == (0, 0)
+    assert (b["tp_spots_lost"]["k"], b["tp_spots_lost"]["n"]) == (1, 2)  # s-2 chỉ có một cảnh báo
     assert b["labels"] == {
         "likely_true": 1,
         "likely_false": 2,

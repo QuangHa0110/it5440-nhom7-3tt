@@ -450,6 +450,15 @@ def _correct(a: Alert, v: str) -> bool:
     )
 
 
+def _spots_lost(tp: Sequence[Alert], v: str) -> tuple[int, int]:
+    """Vị trí lỗi thật bị mất: mọi cảnh báo của vị trí bị loại, lập trình viên không còn thấy."""
+    by_spot: dict[str, list[Alert]] = defaultdict(list)
+    for a in tp:
+        by_spot[a.spot or ""].append(a)
+    lost = sum(all(a.labels.get(v) == "likely_false" for a in xs) for xs in by_spot.values())
+    return lost, len(by_spot)
+
+
 def variant_stats(alerts: Sequence[Alert], v: str) -> dict[str, Any]:
     labels = Counter(a.labels.get(v, "missing") for a in alerts)
     fp = [a for a in alerts if a.truth is False]
@@ -466,6 +475,7 @@ def variant_stats(alerts: Sequence[Alert], v: str) -> dict[str, Any]:
         "unknown_on_fp": _prop(sum(a.labels.get(v) == "unknown" for a in fp), len(fp)),
         "unknown_on_tp": _prop(sum(a.labels.get(v) == "unknown" for a in tp), len(tp)),
         "reads_saved_per_tp_lost": reads_saved_per_tp_lost(base_fp, fp_rate, tp_rate),
+        "tp_spots_lost": _prop(*_spots_lost(tp, v)),
         "errors": sum(1 for a in alerts if v in a.errors),
         "transport_errors": sum(
             1 for a in alerts if a.errors.get(v, "").startswith(TRANSPORT_ERROR)
@@ -638,8 +648,8 @@ def to_markdown(report: dict[str, Any]) -> str:
         lines += [
             "",
             "| Cách | Giữ / loại / chưa rõ / sai dạng | FP-removal | TP-loss "
-            "| Lượt đọc tiết kiệm / lỗi mất | Lỗi gọi |",
-            "|---|---|---|---|---|---|",
+            "| Vị trí lỗi thật bị mất hết cảnh báo | Lượt đọc tiết kiệm / lỗi mất | Lỗi gọi |",
+            "|---|---|---|---|---|---|---|",
         ]
         for v in LLM_VARIANTS:
             s = r["variants"][v]
@@ -648,7 +658,7 @@ def to_markdown(report: dict[str, Any]) -> str:
             lines.append(
                 f"| {v} | {lab['likely_true']} / {lab['likely_false']} / {lab['unknown']} "
                 f"/ {lab['invalid']} | "
-                f"{_pct(s['fp_removal'])} | {_pct(s['tp_loss'])} | "
+                f"{_pct(s['fp_removal'])} | {_pct(s['tp_loss'])} | {_pct(s['tp_spots_lost'])} | "
                 f"{'không mất lỗi nào' if ratio is None else f'{ratio:.1f}'} | {s['errors']} |"
             )
         m = r["mcnemar_b_c"]

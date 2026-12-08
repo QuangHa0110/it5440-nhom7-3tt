@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/clinic
+    username: clinic_app
+    password: ${CLINIC_DB_PASSWORD}
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m
+clinic:
+  lab-root: /var/lib/clinic/lab

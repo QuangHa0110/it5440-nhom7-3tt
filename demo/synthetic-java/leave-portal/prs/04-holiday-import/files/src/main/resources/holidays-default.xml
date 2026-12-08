@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<holidays year="2027">
+  <holiday date="2027-01-01" name="Tết Dương lịch"/>
+  <holiday date="2027-02-05" name="Tết Nguyên đán"/>
+  <holiday date="2027-04-30" name="Ngày Giải phóng miền Nam"/>
+  <holiday date="2027-05-01" name="Quốc tế Lao động"/>
+  <holiday date="2027-09-02" name="Quốc khánh"/>
+</holidays>

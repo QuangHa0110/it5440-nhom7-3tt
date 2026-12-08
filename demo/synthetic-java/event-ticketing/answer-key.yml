@@ -1,0 +1,170 @@
+repo: event-ticketing
+spots:
+  # PR 1: mua vé
+  - id: et-01-random-code
+    pr: 1
+    file: src/main/java/com/acme/ticket/order/TicketCodeGenerator.java
+    anchor: "code.append(ALPHABET.charAt(new Random()"
+    cwe: CWE-330
+    truth: true
+    reason: mã vé dùng để check-in sinh bằng java.util.Random, đoán được mã của vé khác từ vài mã đã biết.
+  - id: et-01-random-carousel
+    pr: 1
+    file: src/main/java/com/acme/ticket/web/FeaturedCarousel.java
+    anchor: "int offset = new Random().nextInt(featured.size());"
+    cwe: CWE-330
+    truth: false
+    reason: số ngẫu nhiên chỉ chọn vị trí bắt đầu của vòng quay sự kiện nổi bật, không phải giá trị bảo mật.
+  - id: et-01-sql-promo
+    pr: 1
+    file: src/main/java/com/acme/ticket/order/OrderService.java
+    anchor: "ResultSet rs = st.executeQuery(sql)) {"
+    cwe: CWE-89
+    truth: true
+    reason: promoCode lấy từ tham số promo của PurchaseServlet, nối vào câu SELECT không thoát nháy.
+  - id: et-01-log-buyer
+    pr: 1
+    file: src/main/java/com/acme/ticket/web/PurchaseServlet.java
+    anchor: "order placed event="
+    cwe: CWE-93
+    truth: true
+    reason: email do khách nhập được ghi nguyên vào log, chèn CR/LF giả được dòng log khác.
+  - id: et-01-cookie-tour
+    pr: 1
+    file: src/main/java/com/acme/ticket/web/PurchaseServlet.java
+    anchor: ["resp.addCookie(tour)", 'Cookie tour = new Cookie("tour_seen"']
+    cwe: [CWE-1004, CWE-614, CWE-319]
+    truth: false
+    reason: cookie tour_seen chỉ ghi giá trị cố định "1" để ẩn hướng dẫn, lộ hay bị đọc không ảnh hưởng an toàn.
+
+  # PR 2: check-in
+  - id: et-02-sql-code
+    pr: 2
+    file: src/main/java/com/acme/ticket/checkin/CheckinDao.java
+    anchor: "ResultSet rs = st.executeQuery(sql)) {"
+    cwe: CWE-89
+    truth: false
+    reason: cả hai nơi gọi findByCode đều kiểm tra mã khớp ^[A-Z2-9]{10}$ trước, mã không chứa nháy hay ký tự SQL.
+  - id: et-02-sql-gate
+    pr: 2
+    file: src/main/java/com/acme/ticket/checkin/CheckinDao.java
+    anchor: "return st.executeUpdate(update) == 1;"
+    cwe: CWE-89
+    truth: true
+    reason: ở nhánh nhập tay, gate lấy từ header X-Gate-Id không kiểm tra rồi nối vào câu UPDATE.
+  - id: et-02-session-gate
+    pr: 2
+    file: src/main/java/com/acme/ticket/checkin/CheckinServlet.java
+    anchor: 'req.getSession().setAttribute("gate", gate);'
+    cwe: CWE-501
+    truth: false
+    reason: gate chỉ được lưu vào session sau khi khớp tập GATES cố định.
+  - id: et-02-log-gate
+    pr: 2
+    file: src/main/java/com/acme/ticket/checkin/CheckinServlet.java
+    anchor: "opened gate"
+    cwe: CWE-93
+    truth: false
+    reason: dòng log chạy sau khi gate đã khớp tập GATES cố định, tên người dùng là tài khoản đã xác thực.
+  - id: et-02-xss-name
+    pr: 2
+    file: src/main/java/com/acme/ticket/checkin/CheckinServlet.java
+    anchor: "vào cổng</div>"
+    cwe: CWE-79
+    truth: true
+    reason: tham số name được in nguyên vào trang text/html, phản chiếu XSS trên máy tính bảng của nhân viên cổng.
+
+  # PR 3: API đại lý
+  - id: et-03-cors-catalog
+    pr: 3
+    file: src/main/java/com/acme/ticket/partner/PartnerApiServlet.java
+    anchor: 'resp.setHeader("Access-Control-Allow-Origin", "*");'
+    cwe: CWE-183
+    truth: false
+    reason: danh mục sự kiện là dữ liệu công khai, không xác thực bằng cookie, cho mọi nguồn đọc là đúng ý đồ.
+  - id: et-03-cors-internal
+    pr: 3
+    file: src/main/java/com/acme/ticket/partner/PartnerApiServlet.java
+    anchor: 'resp.addHeader("Access-Control-Allow-Origin", "*");'
+    cwe: CWE-183
+    truth: true
+    reason: báo cáo doanh số chỉ dựa vào địa chỉ mạng nội bộ, trang web bất kỳ mở trên máy nhân viên đọc được qua fetch.
+  - id: et-03-md5-signature
+    pr: 3
+    file: src/main/java/com/acme/ticket/partner/PartnerSignature.java
+    anchor: 'MessageDigest md = MessageDigest.getInstance("MD5");'
+    cwe: [CWE-328, CWE-327]
+    truth: true
+    reason: chữ ký là MD5(secret || body), bị tấn công nối dài nên giả được yêu cầu đặt giữ vé mà không cần khóa.
+  - id: et-03-sha1-etag
+    pr: 3
+    file: src/main/java/com/acme/ticket/partner/PartnerSignature.java
+    anchor: 'MessageDigest.getInstance("SHA-1")'
+    cwe: CWE-328
+    truth: false
+    reason: SHA-1 chỉ dùng làm ETag yếu cho cache danh mục công khai.
+  - id: et-03-http-webhook
+    pr: 3
+    file: src/main/java/com/acme/ticket/partner/PartnerWebhookClient.java
+    anchor: ['new URL("http://agency-legacy', "HttpURLConnection conn = (HttpURLConnection) hook.openConnection();"]
+    cwe: CWE-319
+    truth: true
+    reason: webhook gửi tên, số điện thoại người mua và mã vé qua HTTP thường ra Internet.
+  - id: et-03-trust-all
+    pr: 3
+    file: src/main/java/com/acme/ticket/partner/PartnerWebhookClient.java
+    anchor: ["public void checkClientTrusted", "public void checkServerTrusted"]
+    cwe: CWE-295
+    truth: true
+    reason: TrustManager chấp nhận mọi chứng chỉ, kẻ đứng giữa đọc và sửa được webhook gửi tới đại lý.
+
+  # PR 4: công cụ ban tổ chức
+  - id: et-04-xxe-guest
+    pr: 4
+    file: src/main/java/com/acme/ticket/organizer/GuestListImporter.java
+    anchor: "DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();"
+    cwe: CWE-611
+    truth: true
+    reason: file XML do ban tổ chức bên ngoài tải lên được parse với cấu hình mặc định, thực thể ngoài không bị chặn.
+  - id: et-04-deser-upload
+    pr: 4
+    file: src/main/java/com/acme/ticket/organizer/SeatMapStore.java
+    anchor: "ObjectInputStream in = new ObjectInputStream(upload)"
+    cwe: CWE-502
+    truth: true
+    reason: giải tuần tự hóa file do tài khoản ban tổ chức bên ngoài tải lên, chuỗi gadget trên classpath chạy được mã.
+  - id: et-04-deser-bundled
+    pr: 4
+    file: src/main/java/com/acme/ticket/organizer/SeatMapStore.java
+    anchor: "ObjectInputStream in = new ObjectInputStream(bundled)"
+    cwe: CWE-502
+    truth: false
+    reason: chỉ đọc một trong hai tài nguyên hall-a.bin, hall-b.bin đóng gói trong ứng dụng, người dùng không đưa được nội dung vào.
+  - id: et-04-path-report
+    pr: 4
+    file: src/main/java/com/acme/ticket/organizer/ReportDownloadServlet.java
+    anchor: ["File report = new File(REPORT_DIR, fileName);", 'String fileName = req.getParameter("file");']
+    cwe: [CWE-22, CWE-23]
+    truth: true
+    reason: file=../../etc/passwd đọc được file bất kỳ mà tiến trình Tomcat có quyền, không kiểm tra tên file.
+  - id: et-04-path-template
+    pr: 4
+    file: src/main/java/com/acme/ticket/organizer/ReportDownloadServlet.java
+    anchor: ['File xlsx = new File(TEMPLATE_DIR, template + ".xlsx");', 'String template = req.getParameter("template");']
+    cwe: [CWE-22, CWE-23]
+    truth: false
+    reason: tên mẫu phải nằm trong tập TEMPLATES cố định trước khi ghép đường dẫn.
+  - id: et-04-redirect-login
+    pr: 4
+    file: src/main/java/com/acme/ticket/web/LoginServlet.java
+    anchor: "resp.sendRedirect(returnUrl);"
+    cwe: CWE-601
+    truth: true
+    reason: returnUrl lấy từ request và chuyển hướng nguyên, returnUrl=https://evil.example dẫn người dùng ra trang giả.
+  - id: et-04-reflection-widget
+    pr: 4
+    file: src/main/java/com/acme/ticket/widget/WidgetServlet.java
+    anchor: 'Class<?> cls = Class.forName("com.acme.ticket.widget." + type + "Widget");'
+    cwe: CWE-470
+    truth: false
+    reason: type phải nằm trong tập WIDGETS cố định, tên lớp luôn là một widget trong package của ứng dụng.

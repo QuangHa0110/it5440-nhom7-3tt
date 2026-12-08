@@ -8,4 +8,4 @@
 
 **Kết quả mong đợi.** Quét thành công 24 PR. Mỗi cảnh báo đối soát được với B và C, kể cả trường hợp chưa rõ. Kết quả tổng hợp ghi nguồn là mã tự tạo. Phản hồi tác giả không áp dụng ở chế độ `shadow`.
 
-**Kết quả thực tế.** Cập nhật sau đợt chạy chính thức.
+**Kết quả thực tế.** Đạt. Cả 24 lượt có trạng thái `ok`. Sáu cảnh báo mới của A đều có nhận định hợp lệ của B và C. Xem [bảng số liệu](../results/ket-qua-sau-repo-java-trinq.md).

@@ -1,11 +1,11 @@
 # Đánh giá A, B, C trên sáu repo Java tự tạo của Trinq
 
-- **Status:** active
+- **Status:** done
 - **Người làm:** Trinq
 - **Đóng:** đóng góp số liệu cho đợt quét mô phỏng của nhóm.
 - **Quyết định cho phép:** phân công đợt quét mô phỏng ngày 07/12/2026. Tham chiếu quy trình ở [PR #39](https://github.com/QuangHa0110/it5440-nhom7-3tt/pull/39).
 - **Nhánh:** `trinq/eval/sau-repo-java`
-- **Bắt đầu / Kết thúc:** 2026-12-08 / —
+- **Bắt đầu / Kết thúc:** 2026-12-08 / 2026-12-08
 
 ## Bối cảnh
 
@@ -36,4 +36,7 @@ Mô hình tại chỗ hoặc bộ luật có thể khác đợt của thành vi�
 
 ## Kết quả
 
-*Điền khi đóng kế hoạch.*
+- Sáu repo riêng tư có 24 PR tiếng Việt, đã kiểm lại số PR và SHA trên GitHub. Java 17 qua `make check` ở cả 30 nhánh.
+- Lượt khóa tại commit `9d50950` hoàn thành 24/24 PR, 6 PR có 6 cảnh báo mới. B và C đều giữ cả 6 cảnh báo, không có lượt lỗi.
+- Đợt này dùng Qwen2.5-Coder-3B-Instruct tại chỗ. Mục phản hồi của tác giả không áp dụng do chế độ `shadow`.
+- Số liệu chi tiết ở [hồ sơ ngày 08/12/2026 của Trinq](../../test-records/2026-12-08/README-trinq.md).

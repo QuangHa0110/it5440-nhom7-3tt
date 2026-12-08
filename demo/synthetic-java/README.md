@@ -3,7 +3,7 @@
 Sáu ứng dụng Java nhỏ, mỗi ứng dụng một nhánh main và 4 PR, dùng để đo cách B và C trên tập có **đáp án theo thiết kế**:
 mỗi vị trí công cụ quét báo đã được quyết định là lỗi thật hay cảnh báo sai lúc viết mã, trước khi chạy B và C.
 Đây là dữ liệu tổng hợp, không phải mã của công ty Z và không phải mã nguồn mở. Kế hoạch:
-`docs/plans/active/2026-12-08-p20-so-lieu-repo-tu-tao-sonnh.md`. Hồ sơ chạy: `docs/test-records/2026-12-08/`.
+`docs/plans/done/2026-12-08-p20-so-lieu-repo-tu-tao-sonnh.md`. Hồ sơ chạy: `docs/test-records/2026-12-08/`.
 
 | Repo | Kiểu | PR |
 |---|---|---|

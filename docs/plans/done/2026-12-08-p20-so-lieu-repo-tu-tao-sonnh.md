@@ -1,11 +1,24 @@
 # P20. Số liệu A, B, C trên bộ repo Java tự tạo có lỗi gieo — phần của sonnh
 
-- **Status:** active
+- **Status:** done
 - **Người làm:** sonnh (với Claude Code)
 - **Đóng:** khoảng trống "nhãn tham chiếu do AI gán" và "số liệu mỏng" trong nhận xét của giảng viên ngày 07/12/2026
 - **Quyết định cho phép:** đề nghị trong nhóm ngày 07/12/2026 (mỗi người tự tạo vài repo Java, mỗi repo 3–5 PR, chạy lấy số liệu)
 - **Nhánh:** `sonnh/eval/so-lieu`
-- **Bắt đầu / Kết thúc:** 2026-12-08 / —
+- **Bắt đầu / Kết thúc:** 2026-12-08 / 2026-12-08
+- **Kết quả (2026-12-08):** `make check` qua. T2: `PR_TRIAGE_LLM_MAX_TOKENS` có test, mặc định 1500. T3:
+  `pr_triage.evaluation.synthetic` (`build`, `check`, `score`) có test. T4: 6 repo, 24 PR, 136 vị trí (73 lỗi thật),
+  A báo 136/136 vị trí, 159 cảnh báo, 0 không khớp. T5: tag cục bộ `synth-freeze-1` (`256c09c`). T6: 24/24 PR có kết
+  quả ở cả hai lượt, không lượt nào `failed`. T7: hồ sơ `docs/test-records/2026-12-08/`, số liệu ở
+  `reports/results/synthetic-java-2026-12-08/`. FP-removal B 70,8% và 73,6%, C 62,5% và 68,1%. B loại nhầm 1/87
+  cảnh báo lỗi thật, C không loại nhầm cảnh báo nào. Không vị trí lỗi thật nào mất hết cảnh báo.
+- **Khác kế hoạch ở đâu:** WAF của Cloudflare trước cổng LLM chặn lời gọi khi mã có mẫu tấn công. 19–20 cảnh báo mỗi
+  lượt có nhận định không có câu trả lời của mô hình. Báo cáo tính thêm chỉ số trên tập cả B và C đều có câu trả lời.
+  Semgrep lỗi `io_uring` khi chạy song song, xử lý bằng `EIO_BACKEND=posix`. Sau khi khóa chỉ sửa công cụ chấm (gộp
+  lần chạy lại, tách cảnh báo có nhận định lỗi, ngoại suy theo tỉ lệ nền, đếm theo vị trí), không sửa mã mẫu hay đáp án.
+- **Ghi ở:** [kết quả](../../test-records/2026-12-08/results/ket-qua-repo-tu-tao.md),
+  [devlog WAF](../../devlog/2026-12-08-waf-cong-llm-chan-ma-co-mau-tan-cong.md),
+  [devlog Semgrep](../../devlog/2026-12-08-semgrep-io-uring-khi-chay-song-song.md)
 
 ---
 

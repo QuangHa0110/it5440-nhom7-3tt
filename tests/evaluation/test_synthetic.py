@@ -249,6 +249,46 @@ def test_score_rates_mcnemar_and_stability(tmp_path: Path) -> None:
     assert len((out / "alerts.tsv").read_text("utf-8").splitlines()) == 1 + 8
 
 
+def _set(res: dict, fid: str, variant: str, **kw: object) -> None:
+    for v in res["result"]["verdicts"]:
+        if (v["finding_id"], v["variant"]) == (fid, variant):
+            v.update(kw)
+
+
+def test_retry_replaces_only_transport_errors(tmp_path: Path) -> None:
+    corpus = make_corpus(tmp_path)
+    run = tmp_path / "run1"
+    f2 = [("f2", "src/app/Login.java", 5, 5), ("f3", "src/app/Login.java", 9, 9)]
+    labels = {"f2": ("likely_true", "likely_true"), "f3": ("likely_false", "likely_false")}
+    first = result("shop", 2, f2, labels, duration=300.0, status="degraded")
+    _set(first, "f2", "C", label="unknown", error="llm_error: HTTP 403: <html>", tokens_in=0)
+    _set(first, "f3", "B", label="invalid", error="đầu ra bị cắt cụt (finish_reason=length)")
+    write(run / "shop-2/triage-result.json", json.dumps(first))
+    # Lần chạy lại: nhận định đã có nhãn lấy từ cache (0 token), hai nhận định lỗi được gọi lại.
+    retry = result("shop", 2, f2, labels, duration=20.0)
+    for fid, v in (("f2", "B"), ("f3", "C")):
+        _set(retry, fid, v, tokens_in=0, tokens_out=0)
+    _set(retry, "f2", "C", label="likely_false")
+    _set(retry, "f3", "B", label="likely_true")
+    write(run / "shop-2/retry-1/triage-result.json", json.dumps(retry))
+
+    alerts, infos = syn.load_run(run, syn.load_spots(corpus))
+    assert len(infos) == 1 and len(alerts) == 2  # thư mục retry không bị tính thành PR khác
+    by = {a.finding_id: a for a in alerts}
+    assert by["f2"].labels == {"B": "likely_true", "C": "likely_false"}  # lỗi đường truyền: thay
+    assert by["f3"].labels["B"] == "invalid" and "B" in by["f3"].errors  # invalid: giữ lần đầu
+    i = infos[0]
+    assert (i.attempts, i.retried, i.finish_errors, i.status) == (2, 1, 1, "degraded")
+    assert i.duration_s == 320.0
+    # Token: lần đầu 3 lời gọi có token (lời gọi lỗi 403 tính 20 token ra) + lần sau 2 lời gọi mới.
+    assert i.tokens == (3 * 120 + 20) + 2 * 120
+
+    _set(retry, "f3", "C", label="likely_true")  # nhãn đã có mà đổi: không dùng chung cache
+    write(run / "shop-2/retry-1/triage-result.json", json.dumps(retry))
+    with pytest.raises(syn.CorpusError, match="dùng chung cache"):
+        syn.load_run(run, syn.load_spots(corpus))
+
+
 def test_cli_check_reports_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     corpus = make_corpus(tmp_path)
     assert syn.main(["check", "--corpus", str(corpus)]) == 0

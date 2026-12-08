@@ -47,6 +47,8 @@ NEAR_LINES = (
     2  # cảnh báo không phủ dòng neo vẫn khớp nếu dòng bắt đầu cách neo tối đa chừng này dòng
 )
 GIT_ID = ("Synthetic Dev", "dev@example.org")
+RETRY_DIR = re.compile(r"^retry-\d+$")  # lần chạy lại một PR, nằm trong thư mục kết quả của PR đó
+TRANSPORT_ERROR = "llm_error:"  # lỗi gọi cổng LLM (mạng, 403, 429): chưa có câu trả lời của mô hình
 
 
 class CorpusError(ValueError):
@@ -286,6 +288,8 @@ class RunInfo:
     cost_usd: float
     model: str
     finish_errors: int
+    attempts: int = 1
+    retried: int = 0  # nhận định lỗi đường truyền ở lần đầu, có nhãn sau khi chạy lại
 
 
 def _gap(spot: Spot, line: int) -> int:
@@ -308,34 +312,98 @@ def match_spot(
     return pool[0]
 
 
+def _attempt_paths(run_dir: Path) -> list[list[Path]]:
+    """Mỗi PR một danh sách: file kết quả lần đầu, rồi các lần chạy lại `retry-N/` theo thứ tự N."""
+    groups = []
+    for path in sorted(run_dir.rglob("triage-result.json")):
+        if RETRY_DIR.match(path.parent.name):
+            continue
+        found = path.parent.glob("retry-*/triage-result.json")
+        retries = [p for p in found if RETRY_DIR.match(p.parent.name)]
+        retries.sort(key=lambda p: int(p.parent.name.split("-")[1]))
+        groups.append([path, *retries])
+    return groups
+
+
+def _transport_error(v: dict[str, Any]) -> bool:
+    return str(v.get("error") or "").startswith(TRANSPORT_ERROR)
+
+
+def merge_attempts(paths: Sequence[Path]) -> tuple[dict[str, Any], RunInfo]:
+    """Gộp các lần chạy của một PR thành một kết quả.
+
+    Lần chạy lại dùng chung cơ sở dữ liệu với lần đầu, nên nhận định đã thành công được lấy lại từ
+    cache (0 token) và chỉ nhận định lỗi được gọi lại. Chỉ nhận định lỗi đường truyền (`llm_error:`)
+    được thay bằng kết quả lần sau; nhận định `invalid` (đầu ra mô hình sai dạng) và nhận định đã có
+    nhãn được giữ nguyên. Token, chi phí và thời gian cộng mọi lần, vì đều là chi phí thực.
+    """
+    results = [json.loads(p.read_text("utf-8"))["result"] for p in paths]
+    first = results[0]
+    ids = {f["finding_id"] for f in first["findings"]}
+    merged = {(v["finding_id"], v["variant"]): v for v in first["verdicts"]}
+    for path, res in zip(paths[1:], results[1:], strict=True):
+        if {f["finding_id"] for f in res["findings"]} != ids:
+            raise CorpusError(f"{path}: lần chạy lại có tập cảnh báo khác lần đầu")
+        for v in res["verdicts"]:
+            k = (v["finding_id"], v["variant"])
+            cur = merged.get(k)
+            if cur is None or _transport_error(cur):
+                merged[k] = v
+            elif (
+                v["variant"] in LLM_VARIANTS and not cur.get("error") and v["label"] != cur["label"]
+            ):
+                raise CorpusError(
+                    f"{path}: {k} có nhãn {v['label']} khác lần trước ({cur['label']}); "
+                    "lần chạy lại phải dùng chung cache với lần đầu"
+                )
+    verdicts = list(merged.values())
+    llm_all = [v for res in results for v in res["verdicts"] if v["variant"] in LLM_VARIANTS]
+    llm = [v for v in verdicts if v["variant"] in LLM_VARIANTS]
+    left = sum(1 for v in llm if v.get("error"))
+    last_status = results[-1]["run"]["status"]
+    if len(results) == 1:
+        status = first["run"]["status"]
+    elif last_status == "failed":
+        status = "failed"
+    else:
+        status = "ok" if not left and last_status == "ok" else "degraded"
+    run = first["run"]
+    info = RunInfo(
+        run="",
+        repo=run["repo_alias"],
+        pr=int(run["pr_number"]),
+        status=status,
+        duration_s=sum(float(r["run"]["duration_s"]) for r in results),
+        tokens=sum(int(v["tokens_in"]) + int(v["tokens_out"]) for v in llm_all),
+        cost_usd=sum(float(v["cost_usd"]) for v in llm_all),
+        model=",".join(sorted({v["model_id"] for v in llm if v.get("model_id")})),
+        finish_errors=left,
+        attempts=len(results),
+        retried=sum(
+            1
+            for v in first["verdicts"]
+            if v["variant"] in LLM_VARIANTS
+            and _transport_error(v)
+            and not merged[(v["finding_id"], v["variant"])].get("error")
+        ),
+    )
+    return {**first, "verdicts": verdicts}, info
+
+
 def load_run(run_dir: Path, spots: Sequence[Spot]) -> tuple[list[Alert], list[RunInfo]]:
     by_pr: dict[tuple[str, int], list[Spot]] = defaultdict(list)
     for s in spots:
         by_pr[(s.repo, s.pr)].append(s)
     alerts: list[Alert] = []
     infos: list[RunInfo] = []
-    for path in sorted(run_dir.rglob("triage-result.json")):
-        res = json.loads(path.read_text("utf-8"))["result"]
-        run = res["run"]
-        repo, pr = run["repo_alias"], int(run["pr_number"])
+    for paths in _attempt_paths(run_dir):
+        res, info = merge_attempts(paths)
+        info.run = run_dir.name
+        repo, pr = info.repo, info.pr
         verdicts: dict[str, dict[str, Any]] = defaultdict(dict)
         for v in res["verdicts"]:
             verdicts[v["finding_id"]][v["variant"]] = v
-        llm = [v for v in res["verdicts"] if v["variant"] in LLM_VARIANTS]
-        models = sorted({v["model_id"] for v in llm if v.get("model_id")})
-        infos.append(
-            RunInfo(
-                run=run_dir.name,
-                repo=repo,
-                pr=pr,
-                status=run["status"],
-                duration_s=float(run["duration_s"]),
-                tokens=sum(int(v["tokens_in"]) + int(v["tokens_out"]) for v in llm),
-                cost_usd=sum(float(v["cost_usd"]) for v in llm),
-                model=",".join(models),
-                finish_errors=sum(1 for v in llm if v.get("error")),
-            )
-        )
+        infos.append(info)
         for f in res["findings"]:
             spot = match_spot(
                 by_pr[(repo, pr)], f["file"], f["line_start"], f["line_end"], f.get("cwe") or ""
@@ -410,6 +478,8 @@ def run_stats(alerts: Sequence[Alert], infos: Sequence[RunInfo]) -> dict[str, An
         "false": len(scored) - tp,
         "base_fp_rate": _prop(len(scored) - tp, len(scored)),
         "status": dict(Counter(i.status for i in infos)),
+        "retried_verdicts": sum(i.retried for i in infos),
+        "prs_retried": sum(1 for i in infos if i.attempts > 1),
         "models": sorted({i.model for i in infos if i.model}),
         "variants": {v: variant_stats(scored, v) for v in LLM_VARIANTS},
         "mcnemar_b_c": {"only_b": only_b, "only_c": only_c, "p": mcnemar_exact(only_b, only_c)},
@@ -517,10 +587,15 @@ def to_markdown(report: dict[str, Any]) -> str:
             f"(khớp đáp án {r['alerts'] - r['unmatched']}) |",
             f"| Lỗi thật / cảnh báo sai | {r['true']} / {r['false']} |",
             f"| Tỉ lệ cảnh báo sai nền | {_pct(r['base_fp_rate'])} |",
-            f"| Trạng thái lượt chạy | {r['status']} |",
+            f"| Trạng thái lượt chạy (sau khi chạy lại) | {r['status']} |",
             f"| Thời gian mỗi lượt (trung vị / lâu nhất) | {r['duration_s']['median']:.0f} s / "
             f"{r['duration_s']['max']:.0f} s |",
         ]
+        if r["prs_retried"]:
+            lines.append(
+                f"| Nhận định gọi lại sau lỗi đường truyền | {r['retried_verdicts']} "
+                f"(ở {r['prs_retried']} PR, thời gian và token cộng cả lần chạy lại) |"
+            )
         tk = r["tokens_per_pr_with_alerts"]
         if tk["median"] is not None:
             lines.append(

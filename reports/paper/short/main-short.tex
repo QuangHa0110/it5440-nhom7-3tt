@@ -22,7 +22,7 @@
 
 \begin{abstract}
 % 150--200 words: problem, approach, setting, main result, implication.
-\TODO{Static analysis reports many false warnings, so developers learn to ignore it. We study a CI bot at an industrial partner that filters warnings with an LLM before posting one comment on a pull request. We compare three variants: raw tool output (A), an LLM with a short code window (B), and an LLM with data-flow context (C). State the setting, the main numbers for RQ1--RQ3, and what they mean.}
+False-positive warnings increase the effort required to review static-analysis results. Large language model (LLM) filters can reduce this effort, but their practical value depends on how often they suppress genuine defects and on the prevalence of false positives in the analyzed code. We study a continuous-integration bot at company~Z that identifies warnings introduced by a pull request (PR), classifies them with an LLM, and posts a single review comment. The study compares three variants on the same warnings: unfiltered scanner output (A), LLM filtering with a local code window (B), and LLM filtering with additional data-flow context (C). The evaluation covers \TODO{Proposed: fill in the final numbers of PRs and warnings from \texttt{reports/results/}.} pull requests across nine company repositories. \TODO{Proposed: add one sentence on RQ1 (warning density and false-warning rate), one on RQ2 (FP-removal and TP-loss for B and C, with confidence intervals), and one on RQ3 (time and cost per PR). Fill these in after human labeling.} We assess the trade-off between false warnings removed and genuine defects suppressed, together with CI latency and cost. The bot and evaluation protocol are available as research artifacts.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -31,7 +31,11 @@ static analysis, false positives, large language models, pull requests, code rev
 
 \section{Introduction}
 % Problem, why it matters, gap, what we did. End with RQs and contributions.
-\TODO{Motivate: noisy warnings and low developer trust \cite{sadowski2018google,distefano2019facebook}. Gap: prior LLM filtering work \cite{xiong2026sifting,du2026reducing} is mostly offline; little is known on live pull requests in a company.}
+Static analysis in continuous integration (CI) places warnings directly in the code review workflow. Whether developers act on those warnings depends in part on their relevance and timing. At Google, warnings that prompt no positive developer action count as \emph{effective false positives}, and checks used in code review are expected to keep this rate below 10\%~\cite{sadowski2018google}. Facebook reported a fix rate near 0\% for bugs delivered as a separate list, compared with more than 70\% for bugs reported during code review~\cite{distefano2019facebook}. These observations motivate filtering warnings before presenting them on a pull request (PR).
+
+Large language models (LLMs) can classify a warning using its description and surrounding code. Recent studies report recognition of up to 93.3\% of false warnings in Java projects analyzed with CodeQL~\cite{xiong2026sifting} and removal of 94--98\% of false warnings in an industrial setting~\cite{du2026reducing}. A high removal rate alone, however, does not establish the value of a filter. Consider a hypothetical filter that removes 95\% of false warnings while suppressing 5\% of genuine defects. At a false-warning prevalence of 90\%, the filter removes 171 false warnings for each genuine defect suppressed. At a prevalence of 22\%, that ratio falls to 5.4. These are illustrative calculations, not measured results. The trade-off therefore needs to be evaluated at the false-warning prevalence of the intended deployment.
+
+We developed and deployed a CI bot at company~Z to evaluate this trade-off on warnings introduced by PRs. The bot classifies each new warning and summarizes the results in one comment; it neither blocks merges nor modifies code. We compare scanner output without filtering (A), LLM filtering with a local code window (B), and LLM filtering with additional data-flow context (C).
 
 We ask the following research questions.
 \begin{itemize}
@@ -39,17 +43,42 @@ We ask the following research questions.
   \item \textbf{RQ2} How many false warnings does the LLM remove, and how many real bugs does it wrongly remove? Does data-flow context help? How does a locally hosted model compare with a cloud model?
   \item \textbf{RQ3} Are the warnings shown on pull requests acted on, and what are the CI time and cost?
 \end{itemize}
-\TODO{Align RQ3 wording with the proposal (behavioral measures rather than direct replies).}
+\TODO{Align RQ3 wording with the proposal (behavioral measures rather than direct replies). Proposed: measure ``acted on'' through Git history (a warning disappears in a later commit in the same function; implemented in \texttt{pipeline/fixdetect.py}), using historical PRs as the baseline, as in Section 7.6 of the proposal. If this cannot be measured in time, narrow RQ3 to CI time and cost and state this limitation in Threats.}
 
-\textbf{Contributions.} \TODO{3--4 bullets from proposal section 5.1, updated to the actual results.}
+\textbf{Contributions.}
+\begin{itemize}
+  \item A protocol for comparing A, B and C on the same PR-introduced warnings from nine company repositories, using independent, blinded human labels.
+  \item A framework for assessing filtering at the company's false-warning prevalence, measured as false warnings removed per genuine defect suppressed.
+  \item A paired design that isolates the effect of data-flow context on filtering decisions relative to a local code window.
+  \item An open-source bot supporting GitHub, GitLab, Gitea and Jenkins, with an evaluation protocol that fixes the configuration before evaluation.
+\end{itemize}
+\TODO{Proposed: revise the contribution statements once results are available; claim only evaluations that have been completed. If developer behavior is not measured, narrow the RQ3 contribution to CI time and cost.}
 
 \section{Background and Related Work}
-\TODO{Static analysis warnings and false positives. LLM-based filtering \cite{xiong2026sifting,du2026reducing,li2024iris,iranmanesh2025zerofalse,chen2024precise}. LLM code review in industry \cite{tantithamthavorn2026rovodev,charoenwet2026agenticscr,charoenwet2024empirical}. Data-flow context for Java sinks \cite{fleischer2026sink}. State the gap in one short paragraph.}
+\textbf{Static analysis and false warnings.} Security analyzers identify suspicious code patterns or data flows from a \emph{source}, such as a request parameter, to a \emph{sink}, such as an SQL query. A \emph{sanitizer} checks or transforms the data before it reaches the sink. In this study, a warning is a \emph{true positive} when a feasible execution path exposes the reported defect, and a \emph{false positive} when the reported defect cannot occur. We use \emph{false warning} for false positive and \emph{genuine defect} for true positive. The Semgrep Community Edition configuration used here does not resolve data flow across function boundaries, leaving the filter to assess context outside the reported function.
+
+\textbf{LLM-based filtering.} Prior work evaluates both the ability to identify false positives and the context needed to make that decision. Xiong and Zhang compare LLM agents for vulnerability false-positive filtering on OWASP Benchmark, where more than 92\% of the initial warnings are false positives~\cite{xiong2026sifting}. Du et al.\ study 433 industrial warnings, of which 76\% are false, and report removal of 94--98\% of false warnings at 0.0011--0.12~USD per warning~\cite{du2026reducing}. Their study covers three common bug types rather than security vulnerabilities and does not evaluate PR-based review. IRIS~\cite{li2024iris}, ZeroFalse~\cite{iranmanesh2025zerofalse} and LLM4FPM~\cite{chen2024precise} also use code context to support LLM-based analysis on benchmarks with reference labels.
+
+\textbf{LLM code review in industry.} Studies of deployed reviewers examine whether developers or security engineers accept the generated comments. Security engineers confirmed 54\% of comments from AgenticSCR, an agentic secure code reviewer used on industrial PRs~\cite{charoenwet2026agenticscr}. At Atlassian, 38.7\% of comments from an LLM code reviewer led to code changes~\cite{tantithamthavorn2026rovodev}. These systems generate review comments directly, whereas our bot filters warnings from a static analyzer. Static analysis also has incomplete coverage: a study without LLMs found that a tool flagged the vulnerable function in 52\% of vulnerability-introducing commits~\cite{charoenwet2024empirical}.
+
+\textbf{Data-flow context for Java sinks.} Fleischer et al.\ investigate sink-focused LLM analysis for Java vulnerability discovery~\cite{fleischer2026sink}. We use a related strategy for filtering: variant~C starts at the sink associated with a warning and collects the available context linking that sink to potential sources.
+
+\textbf{Gap.} Our study examines warning filtering within a PR workflow, with particular attention to genuine defects suppressed, the prevalence of false warnings, and CI cost. The paired design isolates the effect of additional data-flow context by applying B and C to the same warnings. It also provides a common evaluation set for comparing locally hosted and cloud models.
+\TODO{Proposed: verify every number in this section against the original paper (as requested in the leader\textquotesingle s README); add arXiv identifiers or publication venues to the \texttt{@misc} entries in \texttt{references.bib}.}
 
 \section{Approach}
 \label{sec:approach}
 % Figure: PR event -> scan -> filter -> one comment.
-\TODO{Pipeline on a pull request. Three variants in Table~\ref{tab:variants}. Output schema of the LLM and the comment format. Safety limits (what leaves the company, keys, timeouts).}
+Figure~\ref{fig:pipeline} outlines the PR pipeline. For each opened or updated PR, the bot scans the head and base revisions, normalizes and deduplicates the findings, and identifies newly introduced warnings. Each warning receives a fingerprint derived from its rule, file path, enclosing symbol and code snippet. Because the fingerprint excludes line numbers, moving an otherwise unchanged warning does not by itself make the warning new. The filtering variants operate on this shared set of warnings, and the bot posts one summary comment.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.9\columnwidth}{\centering\small PR event $\rightarrow$ scan head and base $\rightarrow$ keep new warnings $\rightarrow$ extract context $\rightarrow$ LLM classifies (JSON) $\rightarrow$ one PR comment}}
+\caption{How the bot handles a pull request.}\label{fig:pipeline}
+\end{figure}
+\TODO{Proposed: replace the text box with a diagram (TikZ or a PDF in \texttt{../figures/}), adding branches for storing results and collecting developer feedback, as in the diagram in Section 6.1 of the proposal.}
+
+Table~\ref{tab:variants} summarizes the three variants. Evaluation runs use the same warnings for A, B and C; the PR comment displays one selected variant. The implementation defaults to B. The evaluation protocol selects a variant on the development set: among variants that remove at least 50\% of false warnings, it selects the one that suppresses the fewest genuine defects, breaking ties by cost. If no variant meets the criterion, all warnings remain visible with the LLM assessments.
 
 \begin{table}[t]
 \centering
@@ -59,35 +88,71 @@ We ask the following research questions.
 Variant & Input to the filter & Role \\
 \midrule
 A & Scanner output only & Baseline \\
-B & Warning + about 10 lines of code & LLM, short context \\
-C & Warning + data-flow context & LLM, data-flow context \\
+B & Warning + $\pm$10 lines of code & LLM, short context \\
+C & Input of B + data-flow context & LLM, data-flow context \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\textbf{Data-flow context (C).} A tree-sitter-based syntactic analysis starts at the warning location and traces variables reaching the sink towards potential sources, up to two call steps, subject to size and time limits. A manually maintained catalog covers Java sources such as request parameters, headers, cookies, request bodies and environment variables, and sinks in twelve CWE classes. Name patterns such as escape, encode and validate identify candidate sanitizers; a matching name alone does not establish that sanitization is sufficient. The extracted context includes the available source and sink information, candidate sanitizers, the enclosing function, and its callers and callees. Missing context is listed explicitly for the LLM to consider.
+
+\textbf{LLM output.} Each LLM-based variant makes one call per warning, without tool access. The response must follow a JSON schema containing a label (\texttt{likely\_true}, \allowbreak\texttt{likely\_false} or \allowbreak\texttt{unknown}), an explanation, line references supporting the verdict, and a description of missing context. The prompt requires \texttt{unknown} when the supplied evidence is insufficient. The bot retains a warning if the response cannot be parsed or cites evidence outside the supplied code.
+
+\textbf{Comment.} The summary comment gives the rule, CWE, location and LLM explanation for each warning. Warnings labeled \texttt{likely\_false} appear in a collapsed section that developers can expand; warnings labeled \texttt{unknown} remain visible. Developers can submit feedback using \texttt{fp} or \texttt{tp} followed by the warning's short identifier. The comment reports individual assessments without declaring the PR safe.
+
+\textbf{Safety limits.} PR code is treated as untrusted input, including text that could attempt to influence the classifier. The bot masks secrets and sends only the code snippet and extracted context. The scanning job has no write token; the posting job has permission to comment. Each run records token usage, cost and elapsed time. Once the token budget is exhausted, remaining warnings receive \texttt{unknown} labels.
+
 \section{Study Design}
 % Case-study design (empirical standards \cite{acm2020standards}).
-\TODO{Setting (anonymized): size, CI, languages. Data: replayed merged PRs and live PRs. Dev/eval split by repository; configuration frozen by a Git tag before the eval run. Labels: who labeled, criteria, agreement; no AI-made labels. Metrics: false warnings removed, real bugs wrongly removed, cost, latency. Statistics. CVE calibration on 30 pairs \cite{bui2022vul4j}.}
+The study design follows the ACM SIGSOFT empirical standard for case studies~\cite{acm2020standards}. The evaluation protocol requires the configuration to be frozen before the evaluation run and reference labels to be assigned by people, without AI-generated labels.
+
+\textbf{Setting.} Company~Z develops Java web applications. We studied nine of its repositories (Z1--Z9), which handle input from HTTP requests, write logs, query databases and redirect users. \TODO{Proposed: add a table describing Z1--Z9 (Java lines of code, selected PRs, and new warnings), generated by the aggregation script in PR \#25 (\texttt{tong\_hop\_so\_lieu.py}, not yet merged); do not disclose repository names.} The bot was installed as a GitHub App and on the company's GitLab, Gitea and Jenkins instances.
+
+\textbf{Selecting pull requests.} We replayed merged PRs, each represented by a head commit and its first parent as base. PRs were selected using only the output of variant~A: a PR must introduce at least one new warning, change Java code (not only documentation, version bumps or formatting), and change approximately 1,000 lines or fewer. The list was fixed before variants B and C were run, so the selection could not depend on the LLM. For initial screening, we scanned only the files changed by each candidate, consistent with the scanner's file-local analysis. We then confirmed each candidate with a full bot run. \TODO{Proposed: report the number of commits scanned and the proportion introducing new warnings (approximately 2\% in one member\textquotesingle s screening run), using totals for the whole group.}
+
+\textbf{Configuration.} We use Semgrep Community Edition 1.185.0 with \texttt{p/default} (1,074 rules), pinned by a hash lock file. The cloud model is Claude Sonnet 5.5 at medium effort, with prompt version~v1 and one call per warning for each LLM-based variant. Variant~B receives the warning and ten lines of code on either side. \TODO{Proposed: document the locally hosted model used for the RQ2 comparison (Qwen3.6-35B-A3B) and how it is run; create the \texttt{eval-freeze-2} tag (PR \#34) and record the manifest hash before running the evaluation set.}
+
+\textbf{Labels.} The labeling protocol uses three reference labels: \emph{True}, \emph{False} and \emph{Undetermined}. True requires a feasible path from external input, or a triggering condition, to the reported defect without a sufficient check. False requires a concrete justification, such as input outside an attacker's control, sufficient sanitization, unreachable code, or an inapplicable rule pattern. Cases without enough evidence remain Undetermined. Two people must label each evaluation warning independently, with a third adjudicating disagreements. Labelers must not see the filtering decisions, and authors of the prompt or context extractor must not assign reference labels. \TODO{Proposed: report the number of labelers, Cohen\textquotesingle s kappa (pause and revise the criteria if it is below 0.6), and the number of cases requiring adjudication.}
+
+\textbf{Metrics.} For RQ1, the false-warning rate is the number of False warnings divided by the number of warnings labeled True or False. For RQ2,
+\begin{gather}
+  \text{FP-removal} = \frac{|\textit{False} \cap \text{\texttt{likely\_false}}|}{|\textit{False}|},\\
+  \text{TP-loss} = \frac{|\textit{True} \cap \text{\texttt{likely\_false}}|}{|\textit{True}|},
+\end{gather}
+together with the share of \texttt{unknown} answers. The primary RQ2 measure is the number of false warnings removed per genuine defect suppressed, used as a proxy for review effort saved. This ratio will be reported at the company's base rate, at the 76\% and 92\% reported in prior work~\cite{du2026reducing,xiong2026sifting}, and at an illustrative low rate of 22\%. For RQ3, we will report added CI time (median and p90), token usage and cost per PR.
+
+\textbf{Statistics.} The analysis will report each rate with its denominator and a 95\% Wilson confidence interval. B and C will be compared on the same warnings using McNemar's test, with the number of discordant pairs reported. A bootstrap over PRs will assess sensitivity to dependence among warnings from the same PR.
+
+\TODO{Proposed: calibration on 30 CVE pairs from Vul4J~\cite{bui2022vul4j} has not yet been run. It could be replaced by a cross-check on a benchmark with existing ground truth (e.g., OWASP BenchmarkJava), or described as future work.}
 
 \section{Results}
 % Only approved aggregate numbers. Tables generated by scripts, not typed by hand.
 \subsection{RQ1: Warning landscape}
-\TODO{}
+\TODO{Proposed: report (1) new-warning density per PR and the proportion of commits introducing new warnings; (2) distributions by rule and CWE (a table generated by the aggregation script in PR \#25, not yet merged); (3) the false-warning rate after human labeling, with Wilson intervals; and (4) current handling, measured as the proportion of warnings still present at the latest repository commit.}
+
 \subsection{RQ2: Filtering effectiveness}
-\TODO{A vs B vs C; local vs cloud model.}
+\TODO{A vs B vs C; local vs cloud model. Proposed: add a table of FP-removal, TP-loss, and unknown rates for B and C, with confidence intervals and McNemar\textquotesingle s test (generated with \texttt{pr-triage eval metrics --split eval --markdown}); label agreement between B and C; reviews saved per true bug lost at different base rates; and a comparison of Claude Sonnet 5.5 and the locally hosted model on the same warnings.}
+
 \subsection{RQ3: Developer behavior, time and cost}
-\TODO{}
+\TODO{Proposed: report run time (median and p90), the portion attributable to the LLM, LLM call counts, tokens and cost per PR, and failure counts; describe operation on GitHub App, GitLab, Gitea, and Jenkins. Measure developer behavior through Git history (see the note in Introduction), or omit that part.}
+
 \subsection{Discussion}
-\TODO{What the numbers mean; compare with prior studies.}
+\TODO{Proposed: compare Z\textquotesingle s false-warning rate with the 76\% and 92\% reported in prior studies and the illustrative 22\% rate, and discuss the resulting value of filtering; discuss unknown rates (when the LLM cannot see the body of a checking function, such as an origin check or an escaping function) and rules for which data-flow context changes the verdict; assess whether deployment is worthwhile using the criteria in Section 7.9 of the proposal.}
 
 \section{Threats to Validity}
-\TODO{Construct, internal, external, reliability (proposal section 9): single company, small sample, human labels, model drift over time, non-deterministic LLM calls.}
+\textbf{Construct.} The reference set contains only warnings reported by the scanner. The evaluation therefore measures retention of scanner-detected defects, not coverage of all defects in the code. Developer inaction also does not establish that a warning is false; technical labels and developer actions are treated as separate measures.
+
+\textbf{Internal.} Model outputs could bias reference labels. The protocol therefore requires blinded labeling and excludes prompt authors from labeling. Separate development and evaluation sets, together with a configuration frozen by a Git tag, are intended to limit overfitting to the evaluation data. The scanner was not fully deterministic on very large JavaScript files: on the same base and head commits, a few warnings in such files appeared in one run and not in another, which can make an old warning look new. \TODO{Proposed: if the group excludes warnings outside files changed by the PR (e.g., large bundled JavaScript files), document this step in Study Design; otherwise, remove the sentence about JavaScript.} LLM answers vary between calls, and the command-line client we used does not expose temperature or seed. \TODO{Proposed: repeat runs three times on a sample of 50 warnings to measure variability, as in Section 7.6 of the proposal.}
+
+\textbf{External.} The study covers nine Java web application repositories at one company. Results may differ for other languages, application domains or organizations. Model and ruleset versions are recorded and held fixed for evaluation, but later versions may produce different results.
+
+\textbf{Reliability.} Some rules have few observations. Denominators and confidence intervals will accompany the reported rates, and comparisons within small rule groups will be treated as exploratory. \TODO{Proposed: if members use different models, report results separately for each model rather than pooling them.}
 
 \section{Conclusion}
-\TODO{Answer each RQ in one sentence, state limits, and next steps.}
+\TODO{Answer each RQ in one sentence, state limits, and next steps. Proposed: fill in after RQ1--RQ3 results are available; future work includes CVE-based calibration, measuring developer behavior on new PRs, and extending the sink catalog.}
 
 \section*{Acknowledgment}
-\TODO{Thank the partner company (anonymized) and the instructor.}
+We thank company~Z for access to its repositories and CI, and our instructor for guidance throughout the course. \TODO{Proposed: add the instructor\textquotesingle s name.}
 
 \bibliographystyle{IEEEtran}
 \bibliography{../references}

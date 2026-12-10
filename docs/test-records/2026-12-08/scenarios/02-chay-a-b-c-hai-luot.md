@@ -2,18 +2,22 @@
 
 | Trường | Nội dung |
 |---|---|
-| Mục tiêu | Mỗi PR trong bảng đăng ký có hai lượt `pr-triage run --variants B,C` độc lập, để đo FP-removal, TP-loss theo đáp án đã xác nhận và độ ổn định giữa hai lượt. |
-| Tiền điều kiện | Kịch bản 01 đạt. Mã và đáp án đã khóa bằng commit và tag cục bộ `company-z-freeze-1` trước lượt B, C đầu tiên. |
-| Tham số | Như P17: `--snippet-radius 40 --display C --no-secrets --budget-pr-tokens 3000000`, prompt `v1`, bộ luật `p/default`. Mô hình suy luận qua cổng LLM tương thích OpenAI như P17 (máy chạy không có khóa cổng LLM nhóm). `PR_TRIAGE_LLM_MAX_TOKENS=4000` vì mô hình này tính token suy luận vào phần đầu ra (P17 có 23/112 nhãn bị cắt cụt ở 1500). |
-| Độc lập giữa hai lượt | Mỗi lượt và mỗi repo một SQLite riêng, nên lượt 2 không dùng lại bộ nhớ đệm nhận định của lượt 1. |
-| Kết quả mong đợi | Mọi PR có `triage-result.json` ở cả hai lượt, không lượt nào `failed`. Mỗi cảnh báo của A có một nhãn B và một nhãn C ở mỗi lượt. |
-| Chỉ số | Theo mẫu báo cáo của nhóm (quy mô, lọc B/C giữ/loại/chưa rõ, chi phí) và thêm: FP-removal, TP-loss kèm Wilson 95%, McNemar B so với C, lượt đọc tiết kiệm trên mỗi lỗi thật bị mất, tỉ lệ đổi nhãn giữa hai lượt. |
-| Ngoài phạm vi | Hành vi của lập trình viên (sửa, trả lời fp/tp, bỏ qua): không có người phát triển của các repo này. Đăng comment lên máy chủ git. |
+| Mục tiêu | Mỗi PR trong toàn bộ 12 repo (48 PR) có hai lượt `pr-triage run --variants B,C` độc lập để đo FP-removal, TP-loss theo đáp án đã xác nhận, sự khác biệt giữa B và C, và độ ổn định giữa hai lượt. |
+| Tiền điều kiện | Kịch bản 01 đạt (100% vị trí và cảnh báo khớp đáp án). Cấu hình công cụ khóa bằng tag `company-z-freeze-1-public`. |
+| Tham số | Nhất quán với P17: `--snippet-radius 40 --display C --no-secrets --budget-pr-tokens 3000000`, prompt `v1`, bộ luật `p/default` (1.074 luật). Dùng mô hình suy luận qua cổng LLM tương thích OpenAI (máy chạy không dùng khóa cổng LLM chung của nhóm). Đặt `PR_TRIAGE_LLM_MAX_TOKENS=4000` do mô hình tính token suy luận vào giới hạn đầu ra (ở P17 mức 1.500 làm 23/112 nhãn bị cắt cụt). |
+| Độc lập giữa hai lượt | Mỗi lượt và mỗi repo sử dụng một tệp SQLite riêng, bảo đảm lượt 2 không tái sử dụng bộ nhớ đệm nhận định của lượt 1. |
+| Kết quả mong đợi | Mọi PR có `triage-result.json` ở cả hai lượt, không có lượt nào ở trạng thái `failed`. Mỗi cảnh báo của A có một nhãn B và một nhãn C ở mỗi lượt. |
+| Chỉ số | Theo mẫu báo cáo của nhóm (quy mô, lọc B/C giữ/loại/chưa rõ, chi phí) cùng FP-removal, TP-loss kèm khoảng tin cậy Wilson 95%, kiểm định McNemar B so với C, lượt đọc tiết kiệm trên mỗi lỗi thật bị mất và tỉ lệ đổi nhãn giữa hai lượt. |
+| Ngoài phạm vi | Hành vi xử lý của lập trình viên (sửa mã, trả lời `fp`/`tp`, bỏ qua) và việc đăng comment lên máy chủ git. |
 
 ## Thực hiện và kết quả
 
-Máy chạy checkout tag cục bộ `company-z-freeze-1` (commit `256c09c`; bản công khai là `company-z-freeze-1-public`, cùng cây mã và đáp án), dựng lại 6 repo từ thư mục mã. SHA của 24 cặp base/head trùng với bản dựng
-trên máy cá nhân. Lượt 1 chạy 12:24–13:02, lượt 2 chạy 12:55–13:10 (+07), 2–4 PR song song. Lệnh mỗi PR:
+Quá trình chạy thực hiện trên máy chạy Linux của nhóm qua container `tools/triage.sh`, cùng bộ tham số và bộ luật `p/default` khóa mã băm:
+
+- **Đợt 1 (2026-12-08, 6 repo / 24 PR):** lượt 1 chạy lúc 12:24–13:02, lượt 2 lúc 12:55–13:10 (+07), 2–4 PR song song.
+- **Đợt bổ sung (2026-12-10, 6 repo / 24 PR):** lượt 1 chạy lúc 16:28–16:50, lượt 2 lúc 16:51–17:09 (+07), 2 repo song song. Ở lượt 1 của đợt bổ sung, 2 PR (`helpdesk-queue` PR 3 và `vendor-procurement` PR 2) gặp `HTTP 401` do gián đoạn đồng bộ token và được chạy lại qua `retry-1` bằng cùng SQLite (gọi lại đúng 8 nhận định lỗi).
+
+Lệnh chạy cho mỗi PR:
 
 ```bash
 tools/triage.sh run --repo <build>/<repo> --repo-alias <repo> --base <base> --head <head> --pr=<số> \
@@ -21,16 +25,12 @@ tools/triage.sh run --repo <build>/<repo> --repo-alias <repo> --base <base> --he
   --db data/raw/company-z/<lượt>-<repo>.sqlite --out data/raw/company-z/<lượt>/<repo>-<số>
 ```
 
-| Mong đợi | Thực tế | Đạt |
+| Mong đợi | Thực tế (12 repo / 48 PR) | Đạt |
 |---|---|---|
-| Mọi PR có `triage-result.json` ở cả hai lượt | 24/24 ở mỗi lượt | Có |
-| Không lượt nào `failed` | Lượt 1: 15 `ok`, 9 `degraded`. Lượt 2: 14 `ok`, 10 `degraded` | Có |
-| Mỗi cảnh báo có một nhãn B và một nhãn C ở mỗi lượt | 159/159 cảnh báo có nhận định B và C. 19 cảnh báo ở lượt 1 và 20 ở lượt 2 có ít nhất một nhận định không có câu trả lời của mô hình: HTTP 403 do WAF trước cổng LLM chặn theo nội dung, cộng một nhãn C bị cắt cụt ở lượt 2 | Một phần |
+| Mọi PR có `triage-result.json` ở cả hai lượt | **48/48** PR ở mỗi lượt | Có |
+| Không lượt nào `failed` | Lượt 1 (sau khi chạy lại 2 PR): **38 `ok`, 10 `degraded`**. Lượt 2: **36 `ok`, 12 `degraded`** | Có |
+| Mỗi cảnh báo có một nhãn B và một nhãn C ở mỗi lượt | **369/369** cảnh báo có nhận định B và C. Lượt 1 có 20 cảnh báo và lượt 2 có 22 cảnh báo có ít nhất một nhận định không có câu trả lời hợp lệ của mô hình (19 cảnh báo ở đợt 1 bị WAF `HTTP 403` chặn theo nội dung, cộng 1 nhãn bị cắt cụt ở lượt 1 và 3 nhãn bị cắt cụt ở lượt 2) | Một phần |
 
-**Kết luận: Đạt một phần.** Các PR `degraded` đều do nhận định lỗi nói trên, không do quét. Nhận định lỗi rơi về
-"chưa rõ" hoặc "sai dạng", cảnh báo vẫn hiện. Báo cáo tính thêm chỉ số trên tập cảnh báo mà cả B và C đều có câu trả
-lời. Số liệu: [kết quả](../results/ket-qua-cong-ty-z.md). Nguyên nhân 403:
-[devlog](../../../devlog/2026-12-08-waf-cong-llm-chan-ma-co-mau-tan-cong.md).
+**Kết luận: Đạt một phần.** Toàn bộ các PR ở trạng thái `degraded` đều bắt nguồn từ lỗi ở khâu gọi/giới hạn đầu ra LLM nêu trên, không phát sinh lỗi ở khâu quét Semgrep. Các nhận định lỗi đều rơi về `unknown` hoặc `invalid` để cảnh báo vẫn được hiển thị an toàn. Báo cáo trình bày cả số liệu trên toàn bộ 369 cảnh báo lẫn trên tập cảnh báo mà cả B và C đều nhận được câu trả lời của mô hình; chi tiết xem [kết quả](../results/ket-qua-cong-ty-z.md) và [devlog WAF](../../../devlog/2026-12-08-waf-cong-llm-chan-ma-co-mau-tan-cong.md).
 
-Hai lần khởi chạy lượt 1 trước đó bị dừng: lần đầu vì token cổng sắp hết hạn, lần sau vì 6 PR song song bị HTTP 429.
-Kết quả hai lần đó cất riêng, không chấm. Lượt 1 chính thức dùng SQLite mới.
+Ghi nhận các lần dừng kỹ thuật ở đợt 1 (2026-12-08): hai lần khởi chạy lượt 1 ban đầu (12:20 và 12:22) dừng sau 1 và 6 PR do token sắp hết hạn và giới hạn tốc độ `HTTP 429` khi chạy 6 PR song song; kết quả hai lần này được loại bỏ và lượt 1 chính thức được chạy mới với SQLite sạch.

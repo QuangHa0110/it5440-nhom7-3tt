@@ -5,13 +5,8 @@
 - **Đóng:** khoảng trống "nhãn tham chiếu do AI gán" và "số liệu mỏng" trong nhận xét của giảng viên ngày 07/12/2026
 - **Quyết định cho phép:** đề nghị trong nhóm ngày 07/12/2026 (mỗi người dùng vài repo Java của công ty Z, mỗi repo 3–5 PR, chạy lấy số liệu)
 - **Nhánh:** `sonnh/eval/so-lieu`
-- **Bắt đầu / Kết thúc:** 2026-12-08 / 2026-12-08
-- **Kết quả (2026-12-08):** `make check` qua. T2: `PR_TRIAGE_LLM_MAX_TOKENS` có test, mặc định 1500. T3:
-`pr_triage.evaluation.company_z` (`build`, `check`, `score`) có test. T4: 6 repo, 24 PR, 136 vị trí (73 lỗi thật),
-A báo 136/136 vị trí, 159 cảnh báo, 0 không khớp. T5: tag cục bộ `company-z-freeze-1` (`256c09c`). T6: 24/24 PR có kết
-quả ở cả hai lượt, không lượt nào `failed`. T7: hồ sơ `docs/test-records/2026-12-08/`, số liệu ở
-`reports/results/company-z-2026-12-08/`. FP-removal B 70,8% và 73,6%, C 62,5% và 68,1%. B loại nhầm 1/87
-cảnh báo lỗi thật, C không loại nhầm cảnh báo nào. Không vị trí lỗi thật nào mất hết cảnh báo.
+- **Bắt đầu / Kết thúc:** 2026-12-08 / 2026-12-08 (bổ sung thêm 6 repo ngày 2026-12-10)
+- **Kết quả (cập nhật 2026-12-10, tổng 12 repo / 48 PR):** `make check` qua. T2: `PR_TRIAGE_LLM_MAX_TOKENS` có test, mặc định 1500. T3: `pr_triage.evaluation.company_z` (`build`, `check`, `score`) có test. T4: 12 repo (6 repo đợt đầu + 6 repo bổ sung), 48 PR, 306 vị trí (163 lỗi thật, 143 cảnh báo sai), A báo 306/306 vị trí, 369 cảnh báo, 0 không khớp. T5: tag công khai `company-z-freeze-1-public` (`cda9579`); mã nguồn công ty Z lưu cục bộ tại `data/company/repos/` (trong `.gitignore`), không giữ trên nhánh công khai. T6: 48/48 PR có kết quả ở cả hai lượt, không lượt nào `failed`. T7: hồ sơ `docs/test-records/2026-12-08/`, số liệu tổng hợp ở `reports/results/company-z-2026-12-08/`. Kết quả chung 12 repo: FP-removal **B 79,0% và 79,6%**, **C 61,7% và 65,9%** (B cao hơn C có ý nghĩa thống kê với `p = 0,000121` và `p = 5,06e-05`); TP-loss B **1,0%** (2/202 ở cả hai lượt), C **0,0%** (0/202) ở lượt 1 và **1,0%** (2/202) ở lượt 2. **0/163** vị trí lỗi thật mất hết cảnh báo.
 - **Khác kế hoạch ở đâu:** WAF của Cloudflare trước cổng LLM chặn lời gọi khi mã có mẫu tấn công. 19–20 cảnh báo mỗi
 lượt có nhận định không có câu trả lời của mô hình. Báo cáo tính thêm chỉ số trên tập cả B và C đều có câu trả lời.
 Semgrep lỗi `io_uring` khi chạy song song, xử lý bằng `EIO_BACKEND=posix`. Sau khi khóa chỉ sửa công cụ chấm (gộp
@@ -19,7 +14,7 @@ lần chạy lại, tách cảnh báo có nhận định lỗi, ngoại suy theo
 - **Ghi chú (2026-12-08):** trước khi push, lịch sử nhánh được dựng lại để bỏ tên cổng LLM nội bộ khỏi hai dòng
 tài liệu và dùng email tác giả cá nhân. Tag cục bộ `company-z-freeze-1` (`256c09c`) giữ nguyên, không push. Tag công
 khai `company-z-freeze-1-public` (`cda9579`) khóa cấu hình công cụ và hồ sơ.
-- **Ghi chú (2026-12-10):** mã nguồn 6 repo của công ty Z được chuyển sang `data/company/repos/` (nằm trong `.gitignore`) và gỡ khỏi `demo/` để tuân thủ quy ước không commit mã công ty Z lên repo công khai.
+- **Ghi chú (2026-12-10):** mã nguồn 6 repo của công ty Z được chuyển sang `data/company/repos/` (nằm trong `.gitignore`) và gỡ khỏi `demo/` để tuân thủ quy ước không commit mã công ty Z lên repo công khai; đồng thời bổ sung thêm 6 repo Java của công ty Z (nâng tổng quy mô lên 12 repo, 48 PR, 306 vị trí, 369 cảnh báo) và chạy đủ 2 lượt A, B, C trên cùng cấu hình, cập nhật số liệu tổng hợp tại `reports/results/company-z-2026-12-08/`.
 - **Ghi ở:** [kết quả](../../test-records/2026-12-08/results/ket-qua-cong-ty-z.md),
 [devlog WAF](../../devlog/2026-12-08-waf-cong-llm-chan-ma-co-mau-tan-cong.md),
 [devlog Semgrep](../../devlog/2026-12-08-semgrep-io-uring-khi-chay-song-song.md)

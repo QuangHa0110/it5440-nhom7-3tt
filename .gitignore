@@ -19,6 +19,7 @@ gitleaks-report*.json
 *.pem
 *.key
 secrets/
+.token/
 
 # Python
 __pycache__/
@@ -50,6 +51,9 @@ desktop.ini
 .pytest_cache/
 .mypy_cache/
 uv.lock.bak
+
+# Tệp tạm cục bộ: tài liệu nhận về, bản nháp
+.tmp/
 
 # Dữ liệu: chỉ README trong data/
 data/*

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mapping version="2">
-  <field name="number" path="HDon/DLHDon/TTChung/SHDon"/>
-  <field name="issuedAt" path="HDon/DLHDon/TTChung/NLap"/>
-  <field name="sellerTaxCode" path="HDon/DLHDon/NDHDon/NBan/MST"/>
-  <field name="sellerName" path="HDon/DLHDon/NDHDon/NBan/Ten"/>
-  <field name="total" path="HDon/DLHDon/NDHDon/TToan/TgTTTBSo"/>
-</mapping>

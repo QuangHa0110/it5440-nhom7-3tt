@@ -6,7 +6,7 @@ Kết quả quét thô để trong `data/raw/` hoặc `data/company/`; hai thư 
 
 ## Thư mục con
 
-- `synthetic-java-2026-12-08/`: chấm A, B, C trên bộ repo Java tự tạo có lỗi gieo (`demo/synthetic-java/`, P20).
-  Dữ liệu tổng hợp do nhóm viết, không phải mã hay kết quả quét của Z. `score.md` là bảng chấm, `alerts.tsv` là
-  từng cảnh báo kèm vị trí gieo, đáp án và nhãn B, C. Tạo lại bằng
-  `python -m pr_triage.evaluation.synthetic score` từ kết quả chạy thô (không commit).
+- `company-z-2026-12-08/`: chấm A, B, C trên bộ repo Java của công ty Z (lưu cục bộ tại `data/company/repos/`, không commit mã nguồn, P20).
+  Dữ liệu của công ty Z. `score.md` là bảng chấm, `alerts.tsv` là
+  từng cảnh báo kèm vị trí, đáp án và nhãn B, C. Tạo lại bằng
+  `python -m pr_triage.evaluation.company_z score` từ kết quả chạy thô (không commit).

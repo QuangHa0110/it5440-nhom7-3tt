@@ -1,6 +1,6 @@
 # 2026-12-08 — WAF trước cổng LLM chặn lời gọi khi mã có mẫu tấn công
 
-**Gặp khi:** chạy B, C lượt 1 trên bộ repo tự tạo (P20), qua cổng LLM tương thích OpenAI ghi trong kế hoạch P20.
+**Gặp khi:** chạy B, C lượt 1 trên bộ repo công ty Z (P20), qua cổng LLM tương thích OpenAI ghi trong kế hoạch P20.
 
 **Triệu chứng:** một số nhận định có lỗi `llm_error: HTTP 403: <html>…403 Forbidden…`, trang HTML của Cloudflare.
 Thử lại 7 lần trong khoảng 7 phút vẫn 403, trong khi lời gọi khác cùng lúc vẫn qua. Mọi nhận định bị chặn thuộc

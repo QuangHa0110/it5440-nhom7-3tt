@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<exam title="Đề mới" durationMinutes="45" passScore="80">
-  <question type="single" points="10">
-    <text>Câu hỏi mẫu</text>
-    <option correct="true">Đáp án A</option>
-    <option>Đáp án B</option>
-  </question>
-</exam>

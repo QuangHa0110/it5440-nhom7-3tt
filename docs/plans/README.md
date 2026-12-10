@@ -23,7 +23,7 @@ Kế hoạch là một đơn vị công việc có thể commit, với điều k
 - [P14](done/2026-11-20-p14-hai-duong-kich-hoat-huong-doi-tuong.md) dùng chung lõi cho GitHub App và Jenkins.
 - [P16](done/2026-11-22-p16-nha-cung-cap-scm.md) thêm GitLab, Gitea, Bitbucket Server qua lớp nhà cung cấp SCM.
 - [P15](done/2026-11-19-p15-semgrep-bo-luat-co-san.md) thay luật tự viết bằng bộ luật Semgrep `p/default` khóa bằng mã băm.
-- [P20](done/2026-12-08-p20-so-lieu-repo-tu-tao-sonnh.md) chạy A, B, C hai lượt trên 6 repo Java tự tạo có lỗi gieo, chấm theo đáp án thiết kế (phần của sonnh).
+- [P20](done/2026-12-08-p20-so-lieu-cong-ty-z-sonnh.md) chạy A, B, C hai lượt trên 6 repo Java của công ty Z, chấm theo đáp án đã xác nhận (phần của sonnh).
 
 ## Quy tắc chạy xuyên đêm
 

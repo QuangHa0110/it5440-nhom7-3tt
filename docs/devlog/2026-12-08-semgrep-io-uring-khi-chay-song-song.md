@@ -1,6 +1,6 @@
 # 2026-12-08 — Semgrep lỗi io_uring khi chạy nhiều lượt cùng lúc
 
-**Gặp khi:** kiểm cách A trên bộ repo tự tạo (P20), 6 repo chạy song song trên máy chạy nhóm (16 lõi, 91 GB RAM).
+**Gặp khi:** kiểm cách A trên bộ repo công ty Z (P20), 6 repo chạy song song trên máy chạy nhóm (16 lõi, 91 GB RAM).
 
 **Triệu chứng:** vài lượt `pr-triage run` ra `status: failed`, lỗi `quét lỗi: semgrep lỗi (2): ` với stderr trống
 (do `--quiet`). Chạy lại một mình thì qua.

@@ -6,17 +6,17 @@
 \label{sec:bon-bai}
 \paragraph{Phân tích phần mềm trên vệ tinh.} Idan và cộng sự khảo sát 126 kho mã nguồn mở liên quan đến phần mềm chạy trên vệ tinh. Họ kết hợp nhiều công cụ quét, lọc theo phạm vi sử dụng và dùng dấu vân tay để gộp các phát hiện trùng. Kết quả mô tả các nhóm vấn đề mà công cụ phát hiện, với phạm vi diễn giải phụ thuộc vào dữ liệu và quy trình lọc. Đề tài vận dụng ý tưởng chuẩn hóa và dùng dấu vân tay để so cảnh báo giữa hai bản mã của PR \cite{idan2026satellite}.
 
-\paragraph{QLCoder.} Wang và cộng sự dùng LLM và phản hồi từ thực thi truy vấn để sinh truy vấn CodeQL từ thông tin về lỗ hổng. Trên 176 CVE thuộc 111 dự án Java, truy vấn được chấm đúng khi báo ở bản có lỗi và không báo lỗi đích ở bản đã vá. Đề tài tiếp thu cách chấm theo cặp cho RQ4, với đầu ra được chấm là cảnh báo còn giữ sau bước phân loại \cite{wang2025qlcoder}.
+\paragraph{QLCoder.} Wang và cộng sự dùng LLM và phản hồi từ thực thi truy vấn để sinh truy vấn CodeQL từ thông tin về lỗ hổng. Truy vấn được chấm đúng khi báo ở bản có lỗi và không báo lỗi đích ở bản đã vá. QLCoder đạt 53,4\% trên 176 CVE thuộc 111 dự án Java. Trong phép so sánh riêng trên 20 CVE, cấu hình đầy đủ đạt 50\% và Claude Code đơn lẻ đạt 10\%. Đề tài tiếp thu cách chấm theo cặp cho RQ4 \cite{wang2025qlcoder}.
 
-\paragraph{GONDAR.} Fleischer và cộng sự nghiên cứu phát hiện lỗ hổng Java từ các thao tác nhạy cảm. Phương pháp lấy ngữ nghĩa của thao tác đích và điều kiện để đi tới vị trí đó làm căn cứ định hướng phân tích. Đối với đề tài này, bài báo gợi ý tổ chức ngữ cảnh từ vị trí cảnh báo: xem dữ liệu đi vào thao tác nào, đến từ đâu và đã qua bước kiểm tra nào \cite{fleischer2026sink}.
+\paragraph{GONDAR.} Fleischer và cộng sự xây dựng GONDAR, khung kiểm thử fuzzing định hướng theo các thao tác đích trong chương trình Java. Trên bộ kiểm thử của bài báo, GONDAR phát hiện 41 lỗ hổng và Jazzer phát hiện 8. Đề tài vận dụng ý tưởng tổ chức ngữ cảnh quanh thao tác đích để rà soát cảnh báo \cite{fleischer2026sink}.
 
-\paragraph{P2Patch.} Iranmanesh và cộng sự nghiên cứu cách kiểm tra bản vá khi bằng chứng dùng để xây dựng bản vá có thể bỏ sót các trường hợp khác của cùng lỗ hổng. Bài báo giữ nguồn bằng chứng xác nhận cuối tách khỏi bằng chứng dùng trong quá trình sửa. Đề tài áp dụng nguyên tắc độc lập này vào việc chỉnh cấu hình trên tập phát triển và chấm các nhận định trên tập đánh giá bằng nhãn riêng \cite{iranmanesh2026p2patch}.
+\paragraph{P2Patch.} Iranmanesh và cộng sự nghiên cứu cách kiểm tra bản vá khi bằng chứng dùng để xây dựng bản vá có thể bỏ sót các trường hợp khác của cùng lỗ hổng. Bài báo dùng các phép kiểm chứng độc lập với bằng chứng dùng trong quá trình sửa. Trên 101 ca, độ bao phủ trung bình của tập kiểm chứng các đường lỗi mà bản vá tham chiếu chặn được tăng từ 78,1\% với cách sửa một lượt lên 84,7\% với P2Patch. Đề tài áp dụng nguyên tắc độc lập khi chọn cấu hình và chấm nhận định \cite{iranmanesh2026p2patch}.
 
 \section{Nghiên cứu liên quan}
 \label{sec:lien-quan}
 \subsection{Dùng LLM lọc cảnh báo sai}
 \label{sec:lq-loc}
-Xiong và Zhang đánh giá các hệ thống LLM trên OWASP Benchmark và cảnh báo từ những dự án Java mã nguồn mở. Trên tập cảnh báo CodeQL của các dự án Java, cấu hình tốt nhất nhận diện tới 93,3\% cảnh báo sai. Du và cộng sự dùng 433 cảnh báo thuộc ba loại lỗi từ công cụ nội bộ của Tencent. Các phương pháp kết hợp LLM với phân tích tĩnh trong nghiên cứu đó loại được 94--98\% cảnh báo sai. Hai kết quả thuộc các tập, công cụ và loại lỗi riêng, nên các tỉ lệ cần được diễn giải trong từng bối cảnh \cite{xiong2026sifting,du2026reducing}.
+Xiong và Zhang đánh giá các hệ thống LLM trên OWASP Benchmark và cảnh báo từ những dự án Java mã nguồn mở. Trên tập cảnh báo CodeQL của các dự án Java, cấu hình tốt nhất nhận diện tới 93,3\% cảnh báo sai. Trong phép đo khác trên các ca có lỗi của OWASP Benchmark, cấu hình giảm cảnh báo sai mạnh nhất cũng thu gọn nhầm 314 trong 1\,411 ca chạy thành công \cite{xiong2026sifting}. Du và cộng sự dùng 433 cảnh báo thuộc ba loại lỗi từ công cụ nội bộ của Tencent. Các phương pháp kết hợp LLM với phân tích tĩnh trong nghiên cứu đó loại được 94--98\% cảnh báo sai. Hai kết quả thuộc các tập, công cụ và loại lỗi riêng, nên các tỉ lệ cần được diễn giải trong từng bối cảnh \cite{xiong2026sifting,du2026reducing}.
 
 IRIS đưa mô hình vào bước suy ra đặc tả luồng dữ liệu và phân tích ngữ cảnh. Nghiên cứu báo cáo số lỗ hổng phát hiện trên CWE-Bench-Java tăng từ 27 với CodeQL lên 55 với cấu hình IRIS dùng GPT-4. Số đo đó phản ánh độ bao phủ phát hiện trên một tập lỗ hổng đã biết. Đề tài này đo việc giữ và thu gọn cảnh báo trên một tập cảnh báo đầu vào chung \cite{li2024iris}.
 
@@ -29,6 +29,24 @@ Trong thử nghiệm chạy ngầm của AgenticSCR, kỹ sư bảo mật tại 
 
 \section{Khoảng trống nghiên cứu}
 \label{sec:khoang-trong}
+Bảng~\ref{tab:khoang-trong} đối chiếu các phép đánh giá liên quan. Khoảng trống mà đề tài xem xét là ảnh hưởng của hai cách cung cấp ngữ cảnh trên cùng tập cảnh báo mới và mối liên hệ giữa chất lượng kỹ thuật với cách cảnh báo được xử lý trong quy trình PR.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Các hướng đánh giá liên quan và câu hỏi của đề tài}
+\label{tab:khoang-trong}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Nghiên cứu} & \textbf{Đơn vị và số đo} & \textbf{Câu hỏi của đề tài} \\
+\midrule
+Xiong và Zhang \cite{xiong2026sifting} & Cảnh báo và ca kiểm thử. Đo cảnh báo sai và khả năng giữ lỗi thật. & So sánh cửa sổ mã với luồng dữ liệu trên cùng tập cảnh báo mới. \\
+IRIS \cite{li2024iris} & Lỗ hổng đã biết. Đo số ca công cụ phát hiện. & Đo quyết định giữ hoặc thu gọn sau khi công cụ đã sinh cảnh báo. \\
+AgenticSCR \cite{charoenwet2026agenticscr} & Bình luận bảo mật. Kỹ sư xác nhận bình luận đủ điều kiện gửi. & Theo dõi cách lập trình viên xử lý cảnh báo sau khi bình luận xuất hiện. \\
+RovoDev \cite{tantithamthavorn2026rovodev} & Bình luận rà soát mã. Đo thay đổi mã tương ứng. & Đo riêng phản hồi trên PR và độ đúng kỹ thuật của cảnh báo bảo mật. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 Tại \congtyZ{}, nhóm muốn biết việc lọc có tiết kiệm công rà soát mà vẫn giữ được cảnh báo thật trong giới hạn chấp nhận hay không. Nhóm quan sát hành động sau khi cảnh báo được hiển thị trong quy trình PR và đối chiếu hai cách cung cấp ngữ cảnh trên bộ kiểm thử có đáp án. Hai nguồn dữ liệu trả lời những phần khác nhau của bài toán.
 
 \section{Cơ sở lý thuyết}

@@ -64,23 +64,32 @@ Chưa đủ thông tin hoặc lỗi & 3 & 2 \\
 \end{tabularx}
 \end{table}
 
-\subsection{Đối chứng trên BenchmarkJava}
+\paragraph{Đối chứng trên BenchmarkJava.}
+Theo \href{https://github.com/QuangHa0110/it5440-nhom7-3tt/blob/2c5104d660de9b130c0ec1d713e3e044e6bc797c/docs/test-records/2026-11-18/results/03-ket-qua-danh-gia-oss.md}{hồ sơ ngày 18/11}, đối chứng dùng cấu hình \texttt{eval-freeze-1}, Semgrep CE~1.185.0, 3~luật tự viết, 29~luật registry, mô hình \texttt{deepseek-v4.1-flash-1017} và cửa sổ $\pm 40$ dòng cho B. Trên 147~ca kiểm thử, 163~cảnh báo khớp loại điểm yếu của ca và được chấm theo đáp án. Nhóm loại 24~cảnh báo khác loại điểm yếu.
 
-Đối chứng D2 dùng DeepSeek trên 147~ca kiểm thử. Hồ sơ D2 ghi 163~cảnh báo được chấm sau khi lọc theo loại điểm yếu tương ứng với ca kiểm thử. Trên tập này, C thu gọn nhiều cảnh báo sai hơn B và cũng thu gọn nhầm nhiều cảnh báo thật hơn về số đếm. Sự chênh lệch cần được xem cùng mẫu số và khoảng tin cậy ở Bảng~\ref{tab:ket-qua-d2}. Bộ mã kiểm thử được thiết kế có đáp án và dùng mô hình khác đợt chạy tại Z, nên kết quả mô tả hiệu quả trong phạm vi đối chứng.
+Trên 163~cảnh báo, C phân loại đúng nhiều ca hơn B. Trong các cặp bất đồng về độ đúng, chỉ B đúng ở 8~ca và chỉ C đúng ở 38~ca (McNemar chính xác hai phía, $p \approx 9{,}25 \times 10^{-6}$). C thu gọn nhiều cảnh báo sai hơn và cũng thu gọn nhầm nhiều cảnh báo thật hơn về số đếm. Các tỉ lệ \texttt{unknown} trong Bảng~\ref{tab:ket-qua-d2} mô tả đầu ra chưa đủ thông tin.
+
+Bộ mã kiểm thử được thiết kế có đáp án và dùng mô hình khác đợt chạy tại Z, nên kết quả mô tả hiệu quả trong phạm vi đối chứng. Trong đánh giá riêng trên các kho mã nguồn mở, nhãn tham chiếu do AI gán. Hai cách cùng thu gọn 73/99 cảnh báo được gán nhãn sai trong phép đánh giá đó.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Kết quả đối chứng D2 trên BenchmarkJava với khoảng tin cậy Wilson 95\%}
+\caption{Kết quả đối chứng trên BenchmarkJava}
 \label{tab:ket-qua-d2}
 \begin{tabularx}{\textwidth}{@{}Xll@{}}
 \toprule
 \textbf{Chỉ số} & \textbf{Cách B} & \textbf{Cách C} \\
 \midrule
+Phân loại đúng & 122/163 (75\%) & 152/163 (93\%) \\
 Cảnh báo sai bị thu gọn & 51/74 (69\%, 58--78\%) & 68/74 (92\%, 83--96\%) \\
 Cảnh báo thật bị thu gọn nhầm & 1/89 (1\%, 0--6\%) & 3/89 (3\%, 1--9\%) \\
+Nhận định \texttt{unknown} & 29/163 (18\%) & 4/163 (2\%) \\
 \bottomrule
 \end{tabularx}
+\par\smallskip
+Hai tỉ lệ thu gọn kèm khoảng tin cậy Wilson 95\%.
 \end{table}
+
+B và C lần lượt tiết kiệm khoảng 51 và 23 lượt đọc trên mỗi cảnh báo thật bị thu gọn nhầm theo công thức ở Mục~\ref{sec:so-do}.
 
 \section{RQ3: Hành vi lập trình viên và chi phí}
 \label{sec:kq-rq3}

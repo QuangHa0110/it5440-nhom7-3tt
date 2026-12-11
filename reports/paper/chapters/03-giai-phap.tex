@@ -45,7 +45,7 @@ C & Cảnh báo và các đoạn mã theo luồng dữ liệu & LLM nhận xét 
 \end{tabularx}
 \end{table}
 
-Ba cách trong Bảng~\ref{tab:ba-cach} dùng chung tập cảnh báo. Cách A giữ các cảnh báo của công cụ quét. Cách B lấy một cửa sổ mã theo bán kính cấu hình, mặc định là 10 dòng về mỗi phía của vùng báo. Cách B và C dùng chung mẫu chỉ dẫn, cấu trúc đầu ra và mô hình khi đo tác động của ngữ cảnh. Bộ xử lý ghi nhận định theo từng cách, còn bình luận dùng một chính sách hiển thị được cấu hình trước.
+Ba cách trong Bảng~\ref{tab:ba-cach} dùng chung tập cảnh báo. Cách A giữ các cảnh báo của công cụ quét. Cách B lấy một cửa sổ mã theo bán kính cấu hình, mặc định là 10 dòng về mỗi phía của vùng báo. Cách B và C dùng chung mẫu chỉ dẫn, cấu trúc đầu ra và mô hình khi đo tác động của ngữ cảnh. Bộ xử lý ghi nhận định theo từng cách. Mặc định, chính sách hiển thị dùng nhận định của B. Cấu hình có thể chọn A, B hoặc C cho bình luận.
 
 \section{Ngữ cảnh luồng dữ liệu}
 \label{sec:ngu-canh}
@@ -55,14 +55,23 @@ Mặc định, bộ trích giới hạn việc lần vết ở hai bước gọi
 
 \section{Đầu ra của mô hình và nội dung bình luận}
 \label{sec:dau-ra}
-Mô hình trả về đối tượng dữ liệu gồm mã cảnh báo, nhãn, giải thích, vị trí làm căn cứ và thông tin còn thiếu. Ba nhãn nhận định là \texttt{likely\_true} (có khả năng là lỗi thật), \texttt{likely\_false} (có khả năng là cảnh báo sai) và \texttt{unknown} (chưa đủ thông tin). Hệ thống kiểm tra cấu trúc đầu ra và đối chiếu vị trí dẫn chứng với các đoạn mã đã gửi. Nhận định sai cấu trúc hoặc trỏ ra ngoài các đoạn đó bị đánh dấu không hợp lệ.
+Mô hình trả về đối tượng dữ liệu gồm mã cảnh báo, nhãn, giải thích, vị trí làm căn cứ và thông tin còn thiếu. Ba nhãn nhận định là \texttt{likely\_true} (có khả năng là lỗi thật), \texttt{likely\_false} (có khả năng là cảnh báo sai) và \texttt{unknown} (chưa đủ thông tin). Hệ thống kiểm tra cấu trúc đầu ra và đối chiếu vị trí dẫn chứng với các đoạn mã đã gửi. Khi đầu ra sai cấu trúc, bị cắt cụt hoặc dẫn chứng nằm ngoài đoạn mã đã gửi, hệ thống yêu cầu mô hình sửa một lần. Nếu lần sau vẫn sai, hệ thống đánh dấu nhận định không hợp lệ.
 
 Bot đăng một bình luận tổng hợp trên mỗi PR ở chế độ chỉ bình luận. Khi có lượt xử lý mới, nó tìm và cập nhật bình luận hiện có. Mỗi cảnh báo đủ điều kiện hiển thị có mức độ, vị trí mã và mã ngắn để người đọc phản hồi. Nếu bật chế độ thu gọn, chỉ nhận định hợp lệ mang nhãn \texttt{likely\_false} được đưa vào nhóm có thể mở lại. Ngưỡng mức độ và giới hạn số cảnh báo hiển thị được cấu hình riêng với quyết định thu gọn.
 
 Khi thiếu nhận định hợp lệ do mô hình quá thời gian, hết ngân sách hoặc trả đầu ra không hợp lệ, chính sách hiển thị giữ mở cảnh báo đủ điều kiện. Nếu bước quét gặp lỗi, bot báo chưa có kết quả quét. Trạng thái quét và trạng thái nhận định được lưu để truy vết, còn quyền quyết định hợp nhất mã thuộc về lập trình viên.
 
+Hình~\ref{fig:binh-luan-demo} minh họa một bình luận tổng hợp trong đợt kiểm thử trên kho demo Gitea. Người đọc có thể trả lời \texttt{fp <mã>} hoặc \texttt{tp <mã>} để ghi phản hồi cho từng cảnh báo.
+
 \section{An toàn kỹ thuật}
 \label{sec:an-toan}
-Các đoạn mã và chú thích trong PR được đưa vào mô hình dưới dạng dữ liệu được phân cách với chỉ dẫn. Mô hình trả về nhận định dạng văn bản và không có công cụ để chạy lệnh hay sửa mã. Bot giới hạn nội dung gửi theo nhu cầu của từng cảnh báo, che dữ liệu nhạy cảm phát hiện được và làm sạch văn bản trước khi đăng.
+Các đoạn mã và chú thích trong PR được đưa vào mô hình dưới dạng dữ liệu được phân cách với chỉ dẫn. Mô hình trả về nhận định dạng văn bản và không có công cụ để chạy lệnh hay sửa mã. Bot giới hạn nội dung gửi theo nhu cầu của từng cảnh báo và làm sạch văn bản trước khi đăng. Bộ quét thông tin xác thực tích hợp được bật mặc định và nhận diện theo mẫu, chẳng hạn khóa riêng, mã truy cập và giá trị gán cho mật khẩu. Bộ dựng ngữ cảnh và bước chuẩn bị chỉ dẫn cùng dùng các mẫu này để che giá trị trước khi gửi mã cho mô hình.
 
 Thiết kế quyền truy cập phân biệt quyền đọc để quét mã với quyền đăng bình luận. Việc tách các quyền này trong công việc Jenkins được nêu là hạng mục cần rà soát trước khi mở rộng. Nhóm báo cáo đợt chạy tại \congtyZ{} sử dụng gói Claude và công ty đã chấp thuận bằng văn bản việc gửi đoạn mã đã che thông tin nhạy cảm tới mô hình chạy trên hạ tầng đám mây. Thông tin xác thực, mã nguồn nội bộ và đầu ra quét thô được quản lý trong phạm vi được cấp quyền.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth,trim=112bp 422bp 381bp 499bp,clip]{../../docs/test-records/2026-11-23/results/screenshots/01-gitea-pr-1.png}
+\caption{Bình luận của bot trên PR trong kho demo Gitea}
+\label{fig:binh-luan-demo}
+\end{figure}

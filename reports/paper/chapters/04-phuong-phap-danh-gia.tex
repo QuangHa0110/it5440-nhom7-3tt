@@ -30,7 +30,7 @@ Với RQ3, nhóm đếm các cảnh báo ghi nhận đã sửa trước khi hợ
 Nhóm ghi nhận thời gian lượt chạy Jenkins và lượng token ước tính. Đợt thử chưa đo mức tăng thời gian CI, phân vị thứ 90, độ trễ từ sự kiện PR đến bình luận hay chi phí tiền trên mỗi PR. Nhóm chưa thu được đánh giá của lập trình viên qua khảo sát hoặc phỏng vấn.
 
 \subsection{Đối chứng trên BenchmarkJava}
-Trong đối chứng D2, nhóm dùng đáp án của OWASP BenchmarkJava 1.2 và đối chiếu loại điểm yếu của mỗi cảnh báo với loại của ca kiểm thử. Với mỗi cách, một cảnh báo là ứng viên thu gọn nếu nhận định hợp lệ là \texttt{likely\_false}. Cách A giữ toàn bộ cảnh báo trong tập so sánh. Nhóm dùng đáp án để tính hai tỉ lệ và trình bày chúng kèm khoảng tin cậy Wilson 95\%.
+Hồ sơ kiểm thử gọi phép đối chứng trên OWASP BenchmarkJava 1.2 là D2. Nhóm dùng đáp án đi kèm và chỉ chấm cảnh báo khớp loại điểm yếu của ca kiểm thử. Trên tập đối chứng, cả hai cách được chấm theo cùng đáp án, kể cả khi cách phân loại trả về \texttt{unknown}. Với mỗi cách, một cảnh báo là ứng viên thu gọn nếu nhận định hợp lệ là \texttt{likely\_false}. Cách A giữ toàn bộ cảnh báo trong tập so sánh. Nhóm dùng đáp án để tính hai tỉ lệ và trình bày chúng kèm khoảng tin cậy Wilson 95\%.
 \begin{equation}
   r_{\mathrm{sai}} = \frac{\text{số cảnh báo sai bị thu gọn}}{\text{số cảnh báo sai}}
   \label{eq:tll}
@@ -61,7 +61,7 @@ Nhãn tham chiếu của cảnh báo gồm \emph{Thật}, \emph{Sai} và \emph{K
 \label{sec:so-do}
 \paragraph{Hiện trạng (RQ1).} Nhóm sẽ dùng nhãn độc lập để ước tính tỉ lệ cảnh báo sai nền $p$, bằng số cảnh báo được gán nhãn \emph{Sai} chia cho tổng số cảnh báo có nhãn \emph{Thật} hoặc \emph{Sai}.
 
-\paragraph{Hiệu quả lọc (RQ2).} Nhóm sẽ tính hai tỉ lệ thu gọn theo công thức~\eqref{eq:tll} và~\eqref{eq:thu-gon-nham} trên tập cảnh báo có nhãn. Chỉ số lượt đọc tiết kiệm trên mỗi cảnh báo thật bị thu gọn được ước tính bằng $p\,r_{\mathrm{sai}} / [(1-p)\,r_{\mathrm{that}}]$. Khi mẫu số bằng 0, nhóm sẽ báo cáo tử số, mẫu số và ghi tỉ số không xác định. Nhóm sẽ tính theo tỉ lệ nền quan sát được và các kịch bản 22\%, 76\% và 92\% trong đề cương. Việc lập trình viên có mở lại cảnh báo thu gọn hay không cần được đo qua dữ liệu hành vi.
+\paragraph{Hiệu quả lọc (RQ2).} Nhóm sẽ tính hai tỉ lệ thu gọn theo công thức~\eqref{eq:tll} và~\eqref{eq:thu-gon-nham} trên tập cảnh báo có nhãn. Chỉ số lượt đọc tiết kiệm trên mỗi cảnh báo thật bị thu gọn được ước tính bằng $p\,r_{\mathrm{sai}} / [(1-p)\,r_{\mathrm{that}}]$. Khi mẫu số bằng 0, nhóm sẽ báo cáo tử số, mẫu số và ghi tỉ số không xác định. Nhóm sẽ tính theo tỉ lệ cảnh báo sai trong tập cảnh báo có nhãn và dùng 22\% và 76\% làm hai kịch bản giả định để phân tích độ nhạy. Việc lập trình viên có mở lại cảnh báo thu gọn hay không cần được đo qua dữ liệu hành vi.
 
 Khi so sánh B với C, nhóm sẽ dùng tập ghép cặp và báo cáo mẫu số cùng lý do loại mẫu. Nhóm sẽ ghi số nhận định chưa đủ thông tin, không hợp lệ hoặc bị thiếu. Phép đo độ ổn định dự kiến chạy ba lần trên 50 cảnh báo với cùng cấu hình và tắt bộ nhớ đệm. Nhóm chỉ so sánh mô hình chạy tại chỗ với mô hình chạy trên hạ tầng đám mây khi cả hai môi trường được phép dùng cùng dữ liệu.
 

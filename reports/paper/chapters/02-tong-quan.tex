@@ -1,35 +1,64 @@
 \chapter{Tổng quan và cơ sở lý thuyết}
 \label{ch:tong-quan}
-% Nguồn: proposal mục 3, docs/papers/ (tóm tắt bài báo, nếu có trên máy).
+% Nguồn định hướng: kho nộp bài, Paper/ và Reference/.
 
 \section{Bốn bài báo được giao}
 \label{sec:bon-bai}
-Bốn bài báo của đề tài~3 là \cite{idan2026satellite,wang2025qlcoder,fleischer2026sink,iranmanesh2026p2patch}.
-\TODO{Mỗi bài một đoạn: bài làm gì, nhóm dùng điều gì từ bài đó.}
+\paragraph{Phân tích phần mềm trên vệ tinh.} Idan và cộng sự khảo sát 126 kho mã nguồn mở liên quan đến phần mềm chạy trên vệ tinh. Họ kết hợp nhiều công cụ quét, lọc theo phạm vi sử dụng và dùng dấu vân tay để gộp các phát hiện trùng. Kết quả mô tả các nhóm vấn đề mà công cụ phát hiện, với phạm vi diễn giải phụ thuộc vào dữ liệu và quy trình lọc. Đề tài vận dụng ý tưởng chuẩn hóa và dùng dấu vân tay để so cảnh báo giữa hai bản mã của PR \cite{idan2026satellite}.
+
+\paragraph{QLCoder.} Wang và cộng sự dùng LLM và phản hồi từ thực thi truy vấn để sinh truy vấn CodeQL từ thông tin về lỗ hổng. Truy vấn được chấm đúng khi báo ở bản có lỗi và không báo lỗi đích ở bản đã vá. QLCoder đạt 53,4\% trên 176 CVE thuộc 111 dự án Java. Trong phép so sánh riêng trên 20 CVE, cấu hình đầy đủ đạt 50\% và Claude Code đơn lẻ đạt 10\%. Đề tài tiếp thu cách chấm theo cặp cho RQ4 \cite{wang2025qlcoder}.
+
+\paragraph{GONDAR.} Fleischer và cộng sự xây dựng GONDAR, khung kiểm thử fuzzing định hướng theo các thao tác đích trong chương trình Java. Trên bộ kiểm thử của bài báo, GONDAR phát hiện 41 lỗ hổng và Jazzer phát hiện 8. Đề tài vận dụng ý tưởng tổ chức ngữ cảnh quanh thao tác đích để rà soát cảnh báo \cite{fleischer2026sink}.
+
+\paragraph{P2Patch.} Iranmanesh và cộng sự nghiên cứu cách kiểm tra bản vá khi bằng chứng dùng để xây dựng bản vá có thể bỏ sót các trường hợp khác của cùng lỗ hổng. Bài báo dùng các phép kiểm chứng độc lập với bằng chứng dùng trong quá trình sửa. Trên 101 ca, độ bao phủ trung bình của tập kiểm chứng các đường lỗi mà bản vá tham chiếu chặn được tăng từ 78,1\% với cách sửa một lượt lên 84,7\% với P2Patch. Đề tài áp dụng nguyên tắc độc lập khi chọn cấu hình và chấm nhận định \cite{iranmanesh2026p2patch}.
 
 \section{Nghiên cứu liên quan}
 \label{sec:lien-quan}
 \subsection{Dùng LLM lọc cảnh báo sai}
 \label{sec:lq-loc}
-Các nghiên cứu gần nhất: \cite{xiong2026sifting,du2026reducing,li2024iris,iranmanesh2025zerofalse,chen2024precise}.
-\TODO{So sánh số liệu các nghiên cứu, ghi rõ khác biệt về dữ liệu.}
+Xiong và Zhang đánh giá các hệ thống LLM trên OWASP Benchmark và cảnh báo từ những dự án Java mã nguồn mở. Trên tập cảnh báo CodeQL của các dự án Java, cấu hình tốt nhất nhận diện tới 93,3\% cảnh báo sai. Trong phép đo khác trên các ca có lỗi của OWASP Benchmark, cấu hình giảm cảnh báo sai mạnh nhất cũng thu gọn nhầm 314 trong 1\,411 ca chạy thành công \cite{xiong2026sifting}. Du và cộng sự dùng 433 cảnh báo thuộc ba loại lỗi từ công cụ nội bộ của Tencent. Các phương pháp kết hợp LLM với phân tích tĩnh trong nghiên cứu đó loại được 94--98\% cảnh báo sai. Hai kết quả thuộc các tập, công cụ và loại lỗi riêng, nên các tỉ lệ cần được diễn giải trong từng bối cảnh \cite{xiong2026sifting,du2026reducing}.
+
+IRIS đưa mô hình vào bước suy ra đặc tả luồng dữ liệu và phân tích ngữ cảnh. Nghiên cứu báo cáo số lỗ hổng phát hiện trên CWE-Bench-Java tăng từ 27 với CodeQL lên 55 với cấu hình IRIS dùng GPT-4. Số đo đó phản ánh độ bao phủ phát hiện trên một tập lỗ hổng đã biết. Đề tài này đo việc giữ và thu gọn cảnh báo trên một tập cảnh báo đầu vào chung \cite{li2024iris}.
+
+ZeroFalse bổ sung vết luồng và thông tin về loại điểm yếu cho cảnh báo. Nghiên cứu dùng điểm F1, trung bình điều hòa của độ chính xác dương và độ bao phủ, trên OWASP Java Benchmark và OpenVuln. Chen và cộng sự dùng đồ thị để trích các dòng mã liên quan, rồi đánh giá trên Juliet và D2A. Các nghiên cứu này gợi ý kiểm tra tác động của cách chọn ngữ cảnh. Sự khác nhau về dữ liệu, nhãn và đơn vị đo khiến nhóm cần đánh giá lại bằng số liệu của quy trình PR mục tiêu \cite{iranmanesh2025zerofalse,chen2024precise}.
 \subsection{Rà soát mã bảo mật và triển khai thực tế}
 \label{sec:lq-review}
-Xem \cite{charoenwet2026agenticscr,tantithamthavorn2026rovodev,charoenwet2024empirical}.
-\TODO{Viết.}
+Charoenwet và cộng sự đánh giá công cụ phân tích tĩnh trên các thay đổi mã C và C++ từng góp phần gây ra lỗ hổng. Họ đo khả năng cảnh báo tại hàm có lỗi và lượng mã phải xem trước khi gặp hàm đó. Kết quả cho thấy cần đánh giá cả vị trí cảnh báo và lượng thông tin mà người rà soát phải đọc \cite{charoenwet2024empirical}.
+
+Trong thử nghiệm chạy ngầm của AgenticSCR, kỹ sư bảo mật tại Atlassian xác nhận 54\% bình luận đủ điều kiện gửi cho lập trình viên. Đánh giá RovoDev Code Reviewer trong quy trình Bitbucket tại Atlassian ghi nhận 38,70\% bình luận có thay đổi mã tương ứng ở các bản cập nhật sau. Số đo thứ nhất dựa trên xác nhận của kỹ sư bảo mật, còn số đo thứ hai dựa trên thay đổi mã sau rà soát nói chung. Cả hai gợi ý cần theo dõi hành vi sau bình luận bên cạnh chất lượng kỹ thuật của cảnh báo \cite{charoenwet2026agenticscr,tantithamthavorn2026rovodev}.
 
 \section{Khoảng trống nghiên cứu}
 \label{sec:khoang-trong}
-\TODO{Proposal mục 3.3.}
+Bảng~\ref{tab:khoang-trong} đối chiếu các phép đánh giá liên quan. Khoảng trống mà đề tài xem xét là ảnh hưởng của hai cách cung cấp ngữ cảnh trên cùng tập cảnh báo mới và mối liên hệ giữa chất lượng kỹ thuật với cách cảnh báo được xử lý trong quy trình PR.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Các hướng đánh giá liên quan và câu hỏi của đề tài}
+\label{tab:khoang-trong}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Nghiên cứu} & \textbf{Đơn vị và số đo} & \textbf{Câu hỏi của đề tài} \\
+\midrule
+Xiong và Zhang \cite{xiong2026sifting} & Cảnh báo và ca kiểm thử. Đo cảnh báo sai và khả năng giữ lỗi thật. & So sánh cửa sổ mã với luồng dữ liệu trên cùng tập cảnh báo mới. \\
+IRIS \cite{li2024iris} & Lỗ hổng đã biết. Đo số ca công cụ phát hiện. & Đo quyết định giữ hoặc thu gọn sau khi công cụ đã sinh cảnh báo. \\
+AgenticSCR \cite{charoenwet2026agenticscr} & Bình luận bảo mật. Kỹ sư xác nhận bình luận đủ điều kiện gửi. & Theo dõi cách lập trình viên xử lý cảnh báo sau khi bình luận xuất hiện. \\
+RovoDev \cite{tantithamthavorn2026rovodev} & Bình luận rà soát mã. Đo thay đổi mã tương ứng. & Đo riêng phản hồi trên PR và độ đúng kỹ thuật của cảnh báo bảo mật. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tại \congtyZ{}, nhóm muốn biết việc lọc có tiết kiệm công rà soát mà vẫn giữ được cảnh báo thật trong giới hạn chấp nhận hay không. Nhóm quan sát hành động sau khi cảnh báo được hiển thị trong quy trình PR và đối chiếu hai cách cung cấp ngữ cảnh trên bộ kiểm thử có đáp án. Hai nguồn dữ liệu trả lời những phần khác nhau của bài toán.
 
 \section{Cơ sở lý thuyết}
 \label{sec:co-so}
 \subsection{Phân tích tĩnh và cảnh báo sai}
 \label{sec:ct-tinh}
-\TODO{Khái niệm: cảnh báo đúng, cảnh báo sai, luồng dữ liệu từ nguồn tới đích.}
+Phân tích tĩnh xem xét mã hoặc biểu diễn của chương trình mà không cần chạy nó. Một luật bảo mật có thể đánh dấu mẫu cú pháp hoặc luồng dữ liệu cần kiểm tra. Nhóm gán nhãn \emph{Thật} khi có căn cứ xác nhận vấn đề, \emph{Sai} khi có căn cứ bác bỏ và \emph{Không xác định} khi thiếu thông tin. Mã CWE (\emph{Common Weakness Enumeration}) dùng để nhóm cảnh báo theo loại điểm yếu.
 \subsection{Ngữ cảnh luồng dữ liệu}
 \label{sec:ct-luong}
-\TODO{Cây cú pháp, đường đi từ nguồn tới đích, cách trích ngữ cảnh.}
+Trong phân tích vết, nguồn (\emph{source}) là nơi dữ liệu cần theo dõi đi vào chương trình. Đích (\emph{sink}) là thao tác nhạy cảm nhận dữ liệu đó. Phép gán, lời gọi và giá trị trả về có thể truyền dữ liệu qua nhiều hàm. Tác dụng của một bước kiểm tra hoặc làm sạch cần được xét theo thao tác đích.
+
+Cây cú pháp biểu diễn các biểu thức, phép gán và lời gọi. Bộ trích dùng cấu trúc này để chọn mã liên quan đến đối số ở đích. Cách C ghi phần ngữ cảnh chưa lần được, chẳng hạn lời gọi động chưa phân giải.
 \subsection{Phương pháp nghiên cứu trường hợp}
 \label{sec:ct-case}
-\TODO{Chuẩn thực nghiệm của ACM SIGSOFT \cite{acm2020standards}.}
+Nghiên cứu trường hợp khảo sát một hiện tượng trong bối cảnh sử dụng cụ thể. Hướng dẫn của ACM SIGSOFT yêu cầu mô tả bối cảnh, lý do chọn trường hợp, đơn vị phân tích và nguồn dữ liệu \cite{acm2020standards}. Ở đây, trường hợp là quy trình rà soát PR tại \congtyZ{}. Bằng chứng hiện có gồm số liệu tổng hợp từ đợt chạy Jenkins, kết quả quét lại và phản hồi ghi nhận trên PR.

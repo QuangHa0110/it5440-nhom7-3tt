@@ -1,23 +1,40 @@
 \chapter{Triển khai tại công ty Z}
 \label{ch:trien-khai}
-% Nguồn: proposal mục 8. Không nêu tên công ty, tên dự án, đường dẫn nội bộ.
+% Nguồn: slide báo cáo lần 2, lần 3 và tài liệu Code/ trong kho nộp bài.
 
 \section{Hiện trạng}
 \label{sec:hien-trang}
-\TODO{Quy mô, quy trình CI, công cụ quét hiện có, ở dạng ẩn danh.}
+Đợt thử bắt đầu trên ba kho có ngôn ngữ chính là Java. Công ty quản lý mã trên máy chủ nội bộ và chạy CI bằng Jenkins. Bot bổ sung một bình luận tổng hợp trên PR trong luồng rà soát thông thường. Nhóm tổng hợp số liệu sơ bộ trong hai tuần theo PR và theo tuần. Chưa có phân bố theo từng kho.
 
 \section{Các giai đoạn triển khai}
 \label{sec:giai-doan}
-\TODO{Proposal mục 8.1: bảng giai đoạn, mốc thời gian, việc đã làm.}
+Bảng~\ref{tab:giai-doan-trien-khai} đối chiếu lộ trình đề xuất với các giai đoạn đã thực hiện. Nhóm ghi nhận các mốc triển khai theo tuần. Nhật ký và ngày bắt đầu, kết thúc cụ thể còn cần đối chiếu.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Tình trạng các giai đoạn triển khai tại công ty Z}
+\label{tab:giai-doan-trien-khai}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Vai trò trong đề cương} & \textbf{Tình trạng triển khai} \\
+\midrule
+Phát lại lịch sử & Lấy mốc khi chưa có bot & Chưa thực hiện trong đợt thử \\
+Chạy ngầm & Xử lý PR mới và lưu kết quả nội bộ & Nhóm chuyển thẳng sang chế độ chỉ bình luận \\
+Chỉ bình luận & Đưa cảnh báo vào quy trình rà soát PR & Chạy trên 22~PR trong hai tuần, không chặn hợp nhất mã \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Cài đặt}
 \label{sec:cai-dat}
-\TODO{Kiến trúc, đường Jenkins và GitHub App, cấu hình đã khóa.}
+Nhóm chọn công việc Jenkins trung tâm để triển khai tại \congtyZ{}. Công việc nhận yêu cầu từ hệ thống quản lý mã, kiểm tra kho được phép, lấy hai bản mã, chạy lõi xử lý và đăng hoặc cập nhật bình luận. Cách cài tập trung giúp thêm hoặc bỏ kho bằng cấu hình chung. Nhóm dùng GitHub App để chạy thử và trình diễn công khai.
+
+Trong cấu hình thử nghiệm, bot dùng bộ luật Semgrep \texttt{p/default} và gọi mô hình để phân loại cảnh báo mới. Nhóm ghi nhận thời gian lượt chạy Jenkins và lượng token ước tính. Nhóm dự kiến hoàn thiện hồ sơ cấu hình và tách quyền cho các bước Jenkins trước khi mở rộng.
 
 \section{Công ty nhận được gì và điều kiện}
 \label{sec:cong-ty-nhan}
-\TODO{Proposal mục 8.2, 8.3.}
+Đợt thử cung cấp bình luận rà soát trên PR thật và số liệu ban đầu về việc cảnh báo được xử lý ra sao. Trước khi mở rộng, nhóm cần bổ sung bản ghi thay đổi mã và tên luật còn thiếu, đối chiếu quyền của các bước Jenkins, kiểm tra điều kiện dùng bộ luật và hoàn thiện hồ sơ cấu hình.
 
 \section{Xác nhận của công ty}
 \label{sec:xac-nhan}
-\TODO{Thư xác nhận (Phụ lục~\ref{app:xac-nhan}). Cần để đạt mức điểm A.}
+Phụ lục~\ref{app:xac-nhan} mô tả nội dung cần xác nhận. Nhóm sẽ bổ sung bản ẩn danh khi có văn bản xác nhận thời gian, phạm vi thực hiện và các số liệu được cho phép công bố.

@@ -1,15 +1,33 @@
 \chapter{Giải pháp đề xuất}
 \label{ch:giai-phap}
-% Nguồn: proposal mục 6, docs/thiet-ke-tong-the.md.
+% Nguồn: kho nộp bài, Code/docs/architecture.md, Code/src/pr_triage/ và slide lần 3.
 
-\section{Luồng xử lý trên pull request}
+\section{Luồng xử lý trên yêu cầu hợp nhất mã}
 \label{sec:luong}
-\TODO{Hình tổng quan: sự kiện PR, quét, lọc, một comment. Đặt hình trong \texttt{figures/}.}
-% Ví dụ chèn hình (tên hình đặt phía dưới):
-% \begin{figure}[ht]\centering
-%   \includegraphics[width=0.9\textwidth]{figures/luong-pr.pdf}
-%   \caption{Luồng xử lý một pull request}\label{fig:luong-pr}
-% \end{figure}
+Khi lập trình viên mở hoặc cập nhật PR, bộ tích hợp chuyển mã định danh kho và các mốc mã nguồn cho bộ xử lý. Semgrep dùng cùng bộ luật để quét bản đầu PR (\emph{head}) và bản gốc dùng để so sánh (\emph{base}). Bản gốc thường là mốc chung do Git xác định giữa bản đầu và nhánh đích. Hệ thống chuẩn hóa kết quả và so hai tập theo dấu vân tay. Cảnh báo có trong bản đầu và vắng ở bản gốc được đưa vào tập cảnh báo mới, sau đó các cảnh báo trùng trong tập này được gộp.
+
+Dấu vân tay dựa trên các thuộc tính như luật, đường dẫn tương đối, hàm bao quanh và đoạn mã khớp. Việc bỏ số dòng khỏi dấu vân tay giúp giữ định danh khi đoạn mã chuyển dòng. Độ ổn định của bộ luật và dấu vân tay ảnh hưởng đến tập cảnh báo mới. Hình~\ref{fig:luong-pr} tóm tắt từ bước nhận sự kiện đến lúc cập nhật bình luận.
+
+\begin{figure}[htbp]
+\centering
+\begingroup
+\setlength{\fboxsep}{5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}c@{}}
+\fcolorbox{black!50}{black!4}{\makebox[0.80\linewidth]{Mở hoặc cập nhật yêu cầu hợp nhất mã}}\\
+$\downarrow$\\
+\fcolorbox{black!50}{black!4}{\makebox[0.80\linewidth]{Quét bản đầu và bản gốc bằng cùng bộ luật Semgrep}}\\
+$\downarrow$\\
+\fcolorbox{black!50}{black!4}{\makebox[0.80\linewidth]{Chuẩn hóa, lấy tập cảnh báo mới và gộp trùng}}\\
+$\downarrow$\\
+\fcolorbox{black!50}{black!4}{\makebox[0.80\linewidth]{A giữ cảnh báo gốc, B và C bổ sung nhận định của LLM}}\\
+$\downarrow$\\
+\fcolorbox{black!50}{black!4}{\makebox[0.80\linewidth]{Áp dụng chính sách hiển thị và cập nhật bình luận tổng hợp}}
+\end{tabular}
+\endgroup
+\caption{Luồng xử lý cảnh báo trên một yêu cầu hợp nhất mã}
+\label{fig:luong-pr}
+\end{figure}
 
 \section{Ba cách so sánh}
 \label{sec:ba-cach}
@@ -20,21 +38,40 @@
 \toprule
 \textbf{Cách} & \textbf{Dữ liệu đưa vào} & \textbf{Vai trò} \\
 \midrule
-A & Chỉ kết quả công cụ quét & Mốc so sánh \\
-B & Cảnh báo cùng khoảng mười dòng mã quanh vị trí & Lọc bằng LLM, ngữ cảnh ngắn \\
-C & Cảnh báo cùng ngữ cảnh luồng dữ liệu & Lọc bằng LLM, ngữ cảnh luồng dữ liệu \\
+A & Kết quả của Semgrep & Mốc so sánh, giữ nguyên cảnh báo \\
+B & Cảnh báo và cửa sổ mã quanh vị trí báo & LLM nhận xét từ ngữ cảnh cục bộ \\
+C & Cảnh báo và các đoạn mã theo luồng dữ liệu & LLM nhận xét từ ngữ cảnh có cấu trúc \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+Ba cách trong Bảng~\ref{tab:ba-cach} dùng chung tập cảnh báo. Cách A giữ các cảnh báo của công cụ quét. Cách B lấy một cửa sổ mã theo bán kính cấu hình, mặc định là 10 dòng về mỗi phía của vùng báo. Cách B và C dùng chung mẫu chỉ dẫn, cấu trúc đầu ra và mô hình khi đo tác động của ngữ cảnh. Bộ xử lý ghi nhận định theo từng cách. Mặc định, chính sách hiển thị dùng nhận định của B. Cấu hình có thể chọn A, B hoặc C cho bình luận.
+
 \section{Ngữ cảnh luồng dữ liệu}
 \label{sec:ngu-canh}
-\TODO{Proposal mục 6.3.}
+Bộ trích của cách C dựng cây cú pháp Java bằng Tree-sitter và tra chỉ mục ký hiệu để tìm hàm bao quanh cảnh báo. Từ vị trí báo, nó xác định thao tác nhạy cảm và lần ngược biểu thức đối số qua phép gán, giá trị trả về hoặc đối số tại nơi gọi mà bộ trích phân giải được. Kết quả có thể gồm vị trí đích, nguồn ứng viên, đoạn mã liên quan và các hàm có khả năng kiểm tra hoặc làm sạch dữ liệu.
 
-\section{Đầu ra của mô hình và nội dung comment}
+Mặc định, bộ trích giới hạn việc lần vết ở hai bước gọi, xét tối đa ba nơi gọi ở mỗi lần tra và dùng ngân sách 12\,000 ký tự để chọn các đoạn mã theo thứ tự ưu tiên. Đoạn có ưu tiên cao nhất luôn được giữ. Các vị trí thiếu thông tin được ghi trong trường \texttt{missing}. Nếu bộ trích không lấy được luồng dữ liệu, nó có thể quay về cửa sổ mã quanh vị trí báo và ghi lý do. Luồng tìm được là căn cứ để đọc mã và cần được kiểm tra khi còn thiếu ngữ cảnh.
+
+\section{Đầu ra của mô hình và nội dung bình luận}
 \label{sec:dau-ra}
-\TODO{Proposal mục 6.4, 6.5.}
+Mô hình trả về đối tượng dữ liệu gồm mã cảnh báo, nhãn, giải thích, vị trí làm căn cứ và thông tin còn thiếu. Ba nhãn nhận định là \texttt{likely\_true} (có khả năng là lỗi thật), \texttt{likely\_false} (có khả năng là cảnh báo sai) và \texttt{unknown} (chưa đủ thông tin). Hệ thống kiểm tra cấu trúc đầu ra và đối chiếu vị trí dẫn chứng với các đoạn mã đã gửi. Khi đầu ra sai cấu trúc, bị cắt cụt hoặc dẫn chứng nằm ngoài đoạn mã đã gửi, hệ thống yêu cầu mô hình sửa một lần. Nếu lần sau vẫn sai, hệ thống đánh dấu nhận định không hợp lệ.
+
+Bot đăng một bình luận tổng hợp trên mỗi PR ở chế độ chỉ bình luận. Khi có lượt xử lý mới, nó tìm và cập nhật bình luận hiện có. Mỗi cảnh báo đủ điều kiện hiển thị có mức độ, vị trí mã và mã ngắn để người đọc phản hồi. Nếu bật chế độ thu gọn, chỉ nhận định hợp lệ mang nhãn \texttt{likely\_false} được đưa vào nhóm có thể mở lại. Ngưỡng mức độ và giới hạn số cảnh báo hiển thị được cấu hình riêng với quyết định thu gọn.
+
+Khi thiếu nhận định hợp lệ do mô hình quá thời gian, hết ngân sách hoặc trả đầu ra không hợp lệ, chính sách hiển thị giữ mở cảnh báo đủ điều kiện. Nếu bước quét gặp lỗi, bot báo chưa có kết quả quét. Trạng thái quét và trạng thái nhận định được lưu để truy vết, còn quyền quyết định hợp nhất mã thuộc về lập trình viên.
+
+Hình~\ref{fig:binh-luan-demo} minh họa một bình luận tổng hợp trong đợt kiểm thử trên kho demo Gitea. Người đọc có thể trả lời \texttt{fp <mã>} hoặc \texttt{tp <mã>} để ghi phản hồi cho từng cảnh báo.
 
 \section{An toàn kỹ thuật}
 \label{sec:an-toan}
-\TODO{Proposal mục 6.6: dữ liệu gửi đi, khóa, giới hạn.}
+Các đoạn mã và chú thích trong PR được đưa vào mô hình dưới dạng dữ liệu được phân cách với chỉ dẫn. Mô hình trả về nhận định dạng văn bản và không có công cụ để chạy lệnh hay sửa mã. Bot giới hạn nội dung gửi theo nhu cầu của từng cảnh báo và làm sạch văn bản trước khi đăng. Bộ quét thông tin xác thực tích hợp được bật mặc định và nhận diện theo mẫu, chẳng hạn khóa riêng, mã truy cập và giá trị gán cho mật khẩu. Bộ dựng ngữ cảnh và bước chuẩn bị chỉ dẫn cùng dùng các mẫu này để che giá trị trước khi gửi mã cho mô hình.
+
+Thiết kế quyền truy cập phân biệt quyền đọc để quét mã với quyền đăng bình luận. Việc tách các quyền này trong công việc Jenkins được nêu là hạng mục cần rà soát trước khi mở rộng. Nhóm báo cáo đợt chạy tại \congtyZ{} sử dụng gói Claude và công ty đã chấp thuận bằng văn bản việc gửi đoạn mã đã che thông tin nhạy cảm tới mô hình chạy trên hạ tầng đám mây. Thông tin xác thực, mã nguồn nội bộ và đầu ra quét thô được quản lý trong phạm vi được cấp quyền.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth,trim=112bp 422bp 381bp 499bp,clip]{../../docs/test-records/2026-11-23/results/screenshots/01-gitea-pr-1.png}
+\caption{Bình luận của bot trên PR trong kho demo Gitea}
+\label{fig:binh-luan-demo}
+\end{figure}

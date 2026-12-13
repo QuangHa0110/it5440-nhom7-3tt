@@ -50,3 +50,51 @@ Câu hỏi mở: Bạn thường bỏ qua cảnh báo trong tình huống nào? 
 \chapter{Thư xác nhận của công ty}
 \label{app:xac-nhan}
 Bản thư xác nhận đã ẩn danh về đợt thử sẽ được bổ sung sau khi \congtyZ{} duyệt. Nội dung cần đối chiếu gồm thời gian và phạm vi triển khai, số kho và PR, chế độ chỉ bình luận, số liệu tổng hợp được phép sử dụng, nhận xét của đầu mối kỹ thuật và ngày xác nhận.
+
+\chapter{Số liệu ghép cặp theo nhóm và kho mã}
+\label{app:muoi-kho}
+Các bảng dưới đây dùng số liệu tổng hợp ngày 13/12/2026. Ba số trong mỗi cột B và C lần lượt là số nhận định \emph{giữ / loại / chưa rõ}. Cột “Khác nhãn” đếm số cảnh báo mà B và C gán nhãn khác nhau.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Nhận định theo nhóm cảnh báo trong đợt quét 10 kho mã}
+\label{tab:nhom-muoi-kho}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Nhóm cảnh báo} & \textbf{Số lượng} & \textbf{B} & \textbf{C} & \textbf{Khác nhãn} \\
+\midrule
+Thông tin bí mật ghi trực tiếp trong mã & 38 & 10 / 1 / 27 & 14 / 0 / 24 & 17 \\
+Mật mã và TLS & 28 & 18 / 2 / 8 & 12 / 3 / 13 & 8 \\
+Injection, XML, giải tuần tự và reflection & 28 & 1 / 6 / 21 & 1 / 6 / 21 & 2 \\
+Cấu hình & 5 & 3 / 0 / 2 & 3 / 0 / 2 & 0 \\
+\midrule
+Tổng & 99 & 32 / 9 / 58 & 30 / 9 / 60 & 27 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong nhóm gộp injection, XML, giải tuần tự và reflection, hai cách có cùng số lượng ở từng nhãn nhưng khác nhau ở hai cảnh báo. Chưa thể tách riêng các trường hợp injection để đánh giá lợi ích của ngữ cảnh luồng dữ liệu.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Phân bố nhận định tại các kho có cảnh báo ngày 13/12/2026}
+\label{tab:kho-muoi-kho}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Kho mã} & \textbf{Số lượng} & \textbf{B} & \textbf{C} & \textbf{Khác nhãn} \\
+\midrule
+R01 & 7 & 1 / 0 / 6 & 4 / 0 / 3 & 3 \\
+R02 & 6 & 3 / 1 / 2 & 3 / 1 / 2 & 0 \\
+R03 & 30 & 9 / 2 / 19 & 12 / 1 / 17 & 12 \\
+R04 & 15 & 11 / 0 / 4 & 8 / 0 / 7 & 5 \\
+R06 & 12 & 0 / 3 / 9 & 0 / 3 / 9 & 0 \\
+R08 & 8 & 6 / 0 / 2 & 1 / 1 / 6 & 5 \\
+R09 & 5 & 2 / 0 / 3 & 1 / 0 / 4 & 1 \\
+R10 & 16 & 0 / 3 / 13 & 1 / 3 / 12 & 1 \\
+\midrule
+Tổng & 99 & 32 / 9 / 58 & 30 / 9 / 60 & 27 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Theo bản tổng hợp, R05 và R07 không có bản ghi cảnh báo. Cần kiểm tra nhật ký để xác nhận trạng thái quét của hai kho. Tổng theo nhóm, kho và ngữ cảnh khớp với Bảng~\ref{tab:cap-bc}. Nhóm chưa đối chiếu từng cảnh báo với tệp, PR và nhật ký chạy.

@@ -5,7 +5,7 @@
 \section{Đánh giá đã thực hiện}
 \label{sec:thiet-ke}
 
-\subsection{Đợt thử tại công ty Z}
+\subsection{Đợt thử trên PR tại công ty Z}
 Nhóm quan sát 22~PR mới trong hai tuần bot hoạt động tại \congtyZ{}. Trong số đó, 11~PR phát sinh 17~cảnh báo mới. Nhóm đếm tay số liệu sơ bộ từ cảnh báo, phản hồi trên PR và kết quả quét lại. Nhóm chưa thu mốc so sánh từ PR trước khi cài bot. Bảng~\ref{tab:rq-thiet-ke} tóm tắt các phép đo đã thực hiện tại Z và trên tập đối chứng.
 
 \begin{table}[htbp]
@@ -17,7 +17,7 @@ Nhóm quan sát 22~PR mới trong hai tuần bot hoạt động tại \congtyZ{}
 \textbf{Câu hỏi} & \textbf{Nguồn và đơn vị phân tích} & \textbf{Số đo đã có} \\
 \midrule
 RQ1 & PR mới được quét trong hai tuần tại Z & Mật độ cảnh báo và phân bố theo loại. \\
-RQ2 & Cảnh báo tại Z và tập đối chứng BenchmarkJava & Phân bố nhận định tại Z. Tỉ lệ thu gọn đúng và nhầm trên tập đối chứng. \\
+RQ2 & Cảnh báo trong đợt thử Jenkins, đợt quét 10~kho mã và BenchmarkJava & Phân bố nhận định trong đợt thử, mức nhất trí trên 10~kho mã và độ đúng trên BenchmarkJava. \\
 RQ3 & Cảnh báo đã hiển thị và lượt chạy Jenkins tại Z & Tỉ lệ ghi nhận sửa, phản hồi, thời gian lượt chạy và lượng token ước tính. \\
 \bottomrule
 \end{tabularx}
@@ -28,6 +28,16 @@ Với RQ1, nhóm tính mật độ cảnh báo trên toàn bộ PR đã chạy, 
 Với RQ3, nhóm đếm các cảnh báo ghi nhận đã sửa trước khi hợp nhất và kiểm tra chúng biến mất sau khi quét lại. Nhóm chưa đối chiếu toàn bộ bản ghi thay đổi. Chỉ số \emph{báo sai hiệu dụng} là số cảnh báo bị tác giả báo nhầm hoặc bị bỏ qua chia cho số cảnh báo đã hiển thị. Hai phản hồi báo nhầm là nhận xét của tác giả PR và chưa được xác minh độc lập. Nhóm trình bày các tỉ lệ xử lý kèm số đếm và khoảng tin cậy Wilson 95\%.
 
 Nhóm ghi nhận thời gian lượt chạy Jenkins và lượng token ước tính. Đợt thử chưa đo mức tăng thời gian CI, phân vị thứ 90, độ trễ từ sự kiện PR đến bình luận hay chi phí tiền trên mỗi PR. Nhóm chưa thu được đánh giá của lập trình viên qua khảo sát hoặc phỏng vấn.
+
+\subsection{So sánh ghép cặp trên 10 kho mã}
+\label{sec:pp-muoi-kho}
+Câu hỏi cụ thể của phép so sánh này thuộc RQ2. \emph{Trên cùng tập cảnh báo, các quyết định giữ, loại và chưa rõ thay đổi thế nào khi chuyển từ cửa sổ mã của B sang ngữ cảnh do C trích xuất?}
+
+Theo bản tổng hợp nội bộ \emph{Số liệu thực nghiệm đợt chạy 10 repo} ngày 13/12/2026, nhóm quét 10~kho mã (R01--R10) bằng Semgrep với bộ luật \texttt{p/default} đã khóa. Kết quả quét chính gồm 99~cảnh báo, trong đó có 57~cảnh báo mức cao và 42~cảnh báo mức trung bình. Nhóm tạo một PR tổng hợp cho mỗi tệp có cảnh báo, thu được 45~PR. Do các tệp được chọn sau khi quét, nhóm dùng từng cảnh báo làm đơn vị so sánh và chỉ dùng 45~PR để nhóm dữ liệu. Các phép đo về tần suất cảnh báo và hành vi trên PR ở RQ1 và RQ3 vẫn dựa trên đợt thử Jenkins.
+
+Cách A cung cấp tập cảnh báo chung. Với mỗi cảnh báo, nhóm chạy B và C mỗi cách một lần, che thông tin bí mật trước khi gọi Claude qua \texttt{claude -p}. Trong bản tổng hợp, “giữ” và “loại” lần lượt chỉ đề xuất giữ mở và đề xuất thu gọn. Nhóm giữ riêng nhãn “chưa rõ”. Ba nhãn mô tả nhận định của mô hình. Việc xác định một cảnh báo là thật hay sai cần căn cứ độc lập theo Phụ lục~\ref{app:nhan}.
+
+Nhóm lập bảng chéo ba nhãn để đếm các cặp trùng và khác nhãn. Hệ số kappa của Cohen ở đây đo mức nhất trí giữa B và C sau khi hiệu chỉnh theo tỉ lệ từng nhãn của mỗi cách. Với từng quyết định “giữ” và “loại”, nhóm gộp hai nhãn còn lại thành một nhóm và dùng phép kiểm McNemar chính xác hai phía để so sánh tỉ lệ gán nhãn. Nhóm cũng phân tổ theo ngữ cảnh C thực nhận, loại cảnh báo và kho mã.
 
 \subsection{Đối chứng trên BenchmarkJava}
 Hồ sơ kiểm thử gọi phép đối chứng trên OWASP BenchmarkJava 1.2 là D2. Nhóm dùng đáp án đi kèm và chỉ chấm cảnh báo khớp loại điểm yếu của ca kiểm thử. Trên tập đối chứng, cả hai cách được chấm theo cùng đáp án, kể cả khi cách phân loại trả về \texttt{unknown}. Với mỗi cách, một cảnh báo là ứng viên thu gọn nếu nhận định hợp lệ là \texttt{likely\_false}. Cách A giữ toàn bộ cảnh báo trong tập so sánh. Nhóm dùng đáp án để tính hai tỉ lệ và trình bày chúng kèm khoảng tin cậy Wilson 95\%.
@@ -69,7 +79,7 @@ Khi so sánh B với C, nhóm sẽ dùng tập ghép cặp và báo cáo mẫu s
 
 \subsection{Thống kê}
 \label{sec:thong-ke}
-Mỗi tỉ lệ thực nghiệm sẽ đi kèm số đếm, mẫu số và khoảng tin cậy Wilson 95\% khi đủ điều kiện áp dụng. Phép kiểm McNemar chính xác dùng các ca mà hai cách đưa ra quyết định khác nhau trên cùng cảnh báo, với số ca bất đồng được trình bày cùng giá trị kiểm định. Hệ số kappa của Cohen được tính trên hai lượt gán nhãn độc lập trước phân xử. Vì cảnh báo trong một PR có thể phụ thuộc lẫn nhau, nhóm dự kiến kiểm tra độ nhạy bằng lấy mẫu lại theo cụm PR.
+Mỗi tỉ lệ thực nghiệm sẽ đi kèm số đếm, mẫu số và khoảng tin cậy Wilson 95\% khi đủ điều kiện áp dụng. Phép kiểm McNemar chính xác dùng các ca mà hai cách đưa ra quyết định khác nhau trên cùng cảnh báo, với số ca bất đồng được trình bày cùng giá trị kiểm định. Khi có nhãn tham chiếu, nhóm sẽ tính riêng hệ số kappa của Cohen giữa hai người gán nhãn trước khi phân xử. Vì cảnh báo trong một PR có thể phụ thuộc lẫn nhau, nhóm dự kiến kiểm tra độ nhạy bằng lấy mẫu lại theo cụm PR.
 
 Khi có đủ dữ liệu từ Z và phép kiểm tra theo CVE, nhóm dự kiến dùng hệ số Kendall $\tau$ để đối chiếu thứ hạng.
 

@@ -65,7 +65,56 @@ Chưa đủ thông tin hoặc lỗi & 3 & 2 \\
 \end{tabularx}
 \end{table}
 
-\input{chapters/ket-qua-muoi-kho}
+\subsection{So sánh ghép cặp trong đợt quét 10 kho mã}
+\label{sec:kq-muoi-kho}
+Trên 99~cảnh báo ở Mục~\ref{sec:pp-muoi-kho}, mỗi cách đề xuất loại 9~cảnh báo (9,1\%). Bảng~\ref{tab:cap-bc} cho thấy hai danh sách chỉ trùng nhau ở 8~cảnh báo. Cảnh báo mà chỉ B đề xuất loại được C gán nhãn “chưa rõ”. Cảnh báo mà chỉ C đề xuất loại được B đề xuất giữ. Đây là trường hợp duy nhất B và C đưa ra hai quyết định đối lập.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Cặp nhận định của B và C trên 99 cảnh báo ngày 13/12/2026}
+\label{tab:cap-bc}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Nhãn của B} & \textbf{C giữ} & \textbf{C loại} & \textbf{C chưa rõ} & \textbf{Tổng} \\
+\midrule
+Giữ & \textbf{18} & 1 & 13 & 32 \\
+Loại & 0 & \textbf{8} & 1 & 9 \\
+Chưa rõ & 12 & 0 & \textbf{46} & 58 \\
+\midrule
+Tổng & 30 & 9 & 60 & 99 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Mức nhất trí.} Hai cách trùng nhãn ở 72/99 cảnh báo (72,7\%), với hệ số kappa của Cohen bằng 0,494. Trong 72~cặp trùng nhãn, có 46~cặp cùng “chưa rõ”, nhiều hơn tổng số cặp cùng giữ và cùng loại (26). Trong 27~cặp khác nhãn, có 13~cặp từ “giữ” sang “chưa rõ”, 12~cặp theo chiều ngược lại và 1~cặp từ “loại” sang “chưa rõ”. Như vậy, 26/27 bất đồng liên quan đến nhãn “chưa rõ”.
+
+\paragraph{Tỉ lệ gán nhãn.} Có 14~cảnh báo chỉ B đề xuất giữ và 12~cảnh báo chỉ C đề xuất giữ (McNemar chính xác hai phía, $p = 0{,}845$). Với nhãn “loại”, mỗi chiều có một cảnh báo ($p = 1$). Các phép kiểm này xét tỉ lệ gán từng nhãn. Kết quả chưa xác lập tính tương đương giữa B và C. Khi chưa có nhãn chuẩn, nhóm chưa thể xác định cách nào loại được nhiều cảnh báo sai hơn.
+
+\paragraph{Ngữ cảnh của C.} Trong 23~trường hợp lấy được hàm chứa cảnh báo trước khi hết thời gian, B và C chỉ khác nhãn một lần (Bảng~\ref{tab:ngu-canh-c}). Việc lấy được hàm chưa đủ để xác nhận bộ trích đã lần theo toàn bộ đường đi của dữ liệu. Khi ngữ cảnh bị cắt do hết thời gian, hai cách khác nhãn ở 11/25 trường hợp.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Bất đồng theo ngữ cảnh C thực nhận trong đợt quét 10 kho mã}
+\label{tab:ngu-canh-c}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Tình trạng trích xuất} & \textbf{Cảnh báo} & \textbf{Khác nhãn} & \textbf{Tỉ lệ} \\
+\midrule
+Lấy được hàm chứa cảnh báo trong thời hạn & 23 & 1 & 4,3\% \\
+Ngữ cảnh bị cắt do hết thời gian & 25 & 11 & 44,0\% \\
+Loại cảnh báo không áp dụng luồng dữ liệu & 28 & 8 & 28,6\% \\
+Dùng cửa sổ mã dự phòng ($\pm$10 dòng) & 23 & 7 & 30,4\% \\
+\midrule
+Tổng & 99 & 27 & 27,3\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Theo ghi nhận của nhóm thực nghiệm, 20/25 trường hợp hết thời gian liên quan đến JWT ghi trực tiếp trong mã. Nhận xét này cần được kiểm tra bằng nhật ký trích xuất. Sự tập trung của một loại cảnh báo trong một nhóm có thể ảnh hưởng đến chênh lệch giữa các hàng của Bảng~\ref{tab:ngu-canh-c}.
+
+Trong 23~trường hợp dùng cửa sổ dự phòng, 7~cặp khác nhãn. Bán kính thực tế của B trong đợt này chưa được xác nhận. Giá trị mặc định ở Mục~\ref{sec:ba-cach} chưa đủ để kết luận B và C nhận cùng đoạn mã. Vì mỗi cách chỉ chạy một lần, nhóm chưa thể quy các bất đồng này cho sự dao động của mô hình.
+
+\paragraph{Phân bố bất đồng.} Nhóm thông tin bí mật ghi trực tiếp trong mã có 17/38 cặp khác nhãn. Nhóm mật mã và TLS có 8/28 cặp khác nhãn. Hai nhóm này chiếm 25/27 bất đồng. Riêng kho R03 đóng góp 12/27 bất đồng. Phụ lục~\ref{app:muoi-kho} trình bày số đếm theo từng nhóm và từng kho.
 
 \subsection{Đối chứng trên BenchmarkJava}
 \label{sec:kq-d2}

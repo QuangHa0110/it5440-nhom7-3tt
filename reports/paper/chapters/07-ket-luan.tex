@@ -3,8 +3,24 @@
 
 \section{Kết luận}
 \label{sec:ket-luan}
-\TODO{Trả lời từng RQ bằng một đoạn ngắn, khớp với Chương~\ref{ch:ket-qua}.}
+Trong đợt thử hai tuần tại \congtyZ{}, bot Jenkins đưa cảnh báo Semgrep vào quy trình rà soát PR. Nhóm dùng hai phép so sánh bổ sung để tách câu hỏi về thay đổi nhận định khỏi câu hỏi về độ đúng của bộ lọc.
+
+\paragraph{RQ1.} Trong 22~PR đã chạy, 11~PR phát sinh 17~cảnh báo mới, trung bình 0,77 cảnh báo trên mỗi PR đã chạy. Chưa có nhãn kỹ thuật độc lập để tính tỉ lệ cảnh báo sai tại công ty.
+
+\paragraph{RQ2.} B và C giữ mở cả 17~cảnh báo trong đợt thử Jenkins. Trong đợt quét riêng trên 10~kho mã, mỗi cách đề xuất thu gọn 9/99 cảnh báo, trong đó 8 cảnh báo trùng nhau. Có 26/27 cặp khác nhãn liên quan đến “chưa rõ”. Kết quả này cho thấy hai cách chủ yếu khác nhau ở việc có đưa ra kết luận hay không.
+
+Trên BenchmarkJava, C phân loại đúng 152/163 cảnh báo và B đúng 122/163 ($p \approx 9{,}25 \times 10^{-6}$). C thu gọn 68/74 cảnh báo sai và 3/89 cảnh báo thật. B thu gọn 51/74 cảnh báo sai và 1/89 cảnh báo thật. Độ đúng của hai cách trên mã công ty vẫn chưa xác định. Nhóm chưa có kết quả so sánh mô hình chạy tại chỗ với mô hình chạy trên hạ tầng đám mây trên cùng dữ liệu.
+
+\paragraph{RQ3.} Nhóm ghi nhận 14/17 cảnh báo được sửa trước khi hợp nhất (82\%, khoảng tin cậy 95\% từ 59\% đến 94\%). Thiếu mốc lịch sử và hồ sơ đối chiếu bản sửa nên chưa thể xác định tác động của bot. Chưa có kết quả khảo sát hoặc phỏng vấn lập trình viên. Lượt chạy Jenkins lâu nhất là 14 phút. Nhóm chưa đo phần CI tăng thêm và chưa xác định chi phí mỗi PR.
+
+\paragraph{RQ4.} Nhóm chưa đánh giá 30 cặp phiên bản theo CVE. Vì vậy, chưa thể đối chiếu thứ hạng với dữ liệu tại Z hoặc so sánh theo thời điểm công bố.
 
 \section{Hạn chế và hướng phát triển}
 \label{sec:huong-phat-trien}
-\TODO{Hạn chế thật của nghiên cứu và việc nên làm tiếp.}
+Bằng chứng hiện tại chưa đủ để khuyến nghị mở rộng bộ lọc tại Z. Ba bước tiếp theo cần giải quyết những giới hạn khác nhau của các đợt đánh giá.
+
+\paragraph{Xác minh các quyết định lọc.} Trên tập 99~cảnh báo, nhóm cần đối chiếu từng cặp nhận định với mã nguồn và nhãn độc lập. Việc chỉ kiểm tra 27~cặp bất đồng có thể bỏ sót lỗi thật ở những cảnh báo cả hai cách cùng đề xuất loại. Nhóm cũng cần bổ sung hồ sơ cấu hình và lặp lại phép phân loại với cùng đầu vào để đo độ ổn định của mô hình.
+
+\paragraph{Đo hiệu quả trên PR.} Trong đợt thử Jenkins, nhóm cần đối chiếu bản sửa và tên luật còn thiếu. Đợt theo dõi tiếp theo cần có mốc lịch sử, phản hồi từ lập trình viên và số đo riêng cho thời gian CI tăng thêm cùng chi phí mỗi PR.
+
+\paragraph{Kiểm tra khả năng khái quát.} Khi có nhãn tham chiếu trên mã công ty, nhóm có thể đối chiếu thứ hạng các cách với kết quả trên tập cặp phiên bản theo CVE dự kiến ở Mục~\ref{sec:hieu-chuan}.

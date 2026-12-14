@@ -1,15 +1,114 @@
-\chapter{Yêu cầu gửi công ty}
+\chapter{Tiến độ triển khai tại công ty Z}
 \label{app:yeu-cau}
-\TODO{Proposal phụ lục A.}
+Tính đến ngày 14/12/2026, nhóm đã hoàn thành hai tuần thử nghiệm trên PR mới tại \congtyZ{}. Bot chỉ đăng bình luận và không chặn hợp nhất mã. Nhóm chưa có đủ căn cứ để khuyến nghị mở rộng triển khai.
+
+\section*{Kết quả đã ghi nhận}
+\begin{itemize}
+  \item \textbf{Cài đặt.} Nhóm đã kết nối bot với ba kho mã Java qua một công việc Jenkins trung tâm. Công ty cho phép gửi các đoạn mã đã che thông tin nhạy cảm tới mô hình trên hạ tầng đám mây.
+  \item \textbf{Theo dõi PR.} Trong 22~PR đã quét, 11~PR có tổng cộng 17~cảnh báo mới. Nhóm ghi nhận 14~cảnh báo đã được sửa trước khi hợp nhất và không còn xuất hiện khi quét lại. Trong ba cảnh báo còn lại, hai cảnh báo được tác giả PR phản hồi là báo nhầm và một cảnh báo bị bỏ qua.
+  \item \textbf{Xác nhận của công ty.} Trong giấy xác nhận ngày 26/11/2026, công ty ghi nhận bot hỗ trợ phát hiện sớm và phân loại cảnh báo khi rà soát mã (Mục~\ref{sec:xac-nhan}).
+\end{itemize}
+
+\section*{Các việc còn lại trước khi mở rộng}
+\begin{itemize}
+  \item \textbf{Đánh giá tác động.} Nhóm chuyển thẳng sang chế độ bình luận, bỏ qua giai đoạn chạy ngầm. Để so sánh với giai đoạn trước khi cài bot, nhóm còn thiếu số liệu về tỉ lệ cảnh báo tự biến mất trên PR lịch sử.
+  \item \textbf{Kiểm chứng kết quả.} Cần đối chiếu các bản sửa, bổ sung tên luật còn thiếu cho ba cảnh báo và thu thập nhãn độc lập để đánh giá độ đúng của bộ lọc. Nhóm chưa có kết quả khảo sát hoặc phỏng vấn lập trình viên.
+  \item \textbf{Vận hành.} Cần rà soát việc tách quyền giữa các bước Jenkins, hoàn thiện hồ sơ cấu hình, đo thời gian CI tăng thêm và xác định chi phí trên mỗi PR.
+\end{itemize}
 
 \chapter{Tiêu chí gán nhãn}
 \label{app:nhan}
-\TODO{Proposal phụ lục B.}
+Mỗi cảnh báo được xem ở đúng phiên bản mã đã quét. Người gán nhãn đọc vị trí báo và phần mã cần thiết để xác định nguồn, thao tác đích, đường đi và biện pháp bảo vệ liên quan. Áp dụng một nhãn theo Bảng~\ref{tab:tieu-chi-nhan}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Tiêu chí gán nhãn tham chiếu}
+\label{tab:tieu-chi-nhan}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Nhãn} & \textbf{Căn cứ} \\
+\midrule
+Thật & Có đường đi khả thi từ nguồn dữ liệu hoặc điều kiện kích hoạt tới vị trí báo và không có biện pháp bảo vệ đủ mạnh trên đường đi. \\
+Sai & Có căn cứ cụ thể như dữ liệu không thuộc phạm vi đầu vào cần xét, đã được kiểm tra phù hợp, đoạn mã không khả thi hoặc luật khớp nhầm mẫu. \\
+Không xác định & Thông tin hiện có chưa đủ để quyết định trong thời gian rà soát quy định. Ghi rõ phần thiếu hoặc câu hỏi cần chuyển cho kỹ sư dự án. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Biểu mẫu gán nhãn ghi mã cảnh báo, nhãn, một câu lý do và tệp hoặc dòng mã làm căn cứ. Mã kiểm thử được đánh dấu riêng. Người gán nhãn độc lập ghi nhận định trước khi xem ý kiến của người gán khác. Người phân xử lưu nhãn cuối và lý do thay đổi trong các ca bất đồng.
 
 \chapter{Khảo sát lập trình viên}
 \label{app:khao-sat}
-\TODO{Proposal phụ lục C.}
+Khảo sát ẩn danh dành cho lập trình viên đã thấy bình luận của bot. Chọn một giá trị cho mỗi phát biểu. Thang đo từ 1 (hoàn toàn không đồng ý) đến 5 (hoàn toàn đồng ý), với 3 là trung lập. Có thể chọn \emph{Chưa đủ trải nghiệm để trả lời}.
 
-\chapter{Thư xác nhận của công ty}
+\begin{enumerate}
+  \item Các cảnh báo của bot phần lớn là đúng.
+  \item Phần giải thích giúp tôi hiểu vấn đề được báo.
+  \item Bot đưa cảnh báo vào thời điểm phù hợp trong quy trình làm việc.
+  \item Bot làm chậm công việc của tôi.
+  \item Việc thu gọn các cảnh báo có khả năng sai giúp tôi ưu tiên nội dung cần xem.
+  \item Tôi muốn tiếp tục sử dụng bot trong quy trình rà soát mã.
+\end{enumerate}
+
+Câu hỏi mở: Bạn thường bỏ qua cảnh báo trong tình huống nào? Bot nên thay đổi điều gì để bạn dễ ra quyết định hơn?
+
+\ifdefined\CompanyLetterFile
+\chapter{Xác nhận về tính ứng dụng của đề tài}
 \label{app:xac-nhan}
-\TODO{Proposal phụ lục D. Chỉ đưa bản đã ẩn danh.}
+{\centering
+\includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{\CompanyLetterFile}\par}
+\else
+\chapter{Phạm vi số liệu và cách ẩn danh}
+\label{app:xac-nhan}
+Trong đợt thử Jenkins kéo dài hai tuần, nhóm tổng hợp số PR, số cảnh báo và cách lập trình viên xử lý cảnh báo. Báo cáo dùng tên quy ước \emph{công ty~Z} và không nêu tên dự án hay danh tính lập trình viên.
+
+Trong đợt quét riêng ngày 13/12/2026, nhóm dùng các mã R01--R10 thay cho tên kho. Phụ lục~\ref{app:muoi-kho} trình bày số liệu theo nhóm cảnh báo và theo kho. Báo cáo không kèm mã nguồn nội bộ hay kết quả quét thô của công ty.
+\fi
+
+\chapter{Số liệu ghép cặp theo nhóm và kho mã}
+\label{app:muoi-kho}
+Các bảng dưới đây dùng số liệu tổng hợp ngày 13/12/2026. Ba số trong mỗi cột B và C lần lượt là số nhận định \emph{giữ / loại / chưa rõ}. Cột “Khác nhãn” đếm số cảnh báo mà B và C gán nhãn khác nhau.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Nhận định theo nhóm cảnh báo trong đợt quét 10 kho mã}
+\label{tab:nhom-muoi-kho}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Nhóm cảnh báo} & \textbf{Số lượng} & \textbf{B} & \textbf{C} & \textbf{Khác nhãn} \\
+\midrule
+Thông tin bí mật ghi trực tiếp trong mã & 38 & 10 / 1 / 27 & 14 / 0 / 24 & 17 \\
+Mật mã và TLS & 28 & 18 / 2 / 8 & 12 / 3 / 13 & 8 \\
+Injection, XML, giải tuần tự và reflection & 28 & 1 / 6 / 21 & 1 / 6 / 21 & 2 \\
+Cấu hình & 5 & 3 / 0 / 2 & 3 / 0 / 2 & 0 \\
+\midrule
+Tổng & 99 & 32 / 9 / 58 & 30 / 9 / 60 & 27 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong nhóm gộp injection, XML, giải tuần tự và reflection, hai cách có cùng số lượng ở từng nhãn nhưng khác nhau ở hai cảnh báo. Chưa thể tách riêng các trường hợp injection để đánh giá lợi ích của ngữ cảnh luồng dữ liệu.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Phân bố nhận định tại các kho có cảnh báo ngày 13/12/2026}
+\label{tab:kho-muoi-kho}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Kho mã} & \textbf{Số lượng} & \textbf{B} & \textbf{C} & \textbf{Khác nhãn} \\
+\midrule
+R01 & 7 & 1 / 0 / 6 & 4 / 0 / 3 & 3 \\
+R02 & 6 & 3 / 1 / 2 & 3 / 1 / 2 & 0 \\
+R03 & 30 & 9 / 2 / 19 & 12 / 1 / 17 & 12 \\
+R04 & 15 & 11 / 0 / 4 & 8 / 0 / 7 & 5 \\
+R06 & 12 & 0 / 3 / 9 & 0 / 3 / 9 & 0 \\
+R08 & 8 & 6 / 0 / 2 & 1 / 1 / 6 & 5 \\
+R09 & 5 & 2 / 0 / 3 & 1 / 0 / 4 & 1 \\
+R10 & 16 & 0 / 3 / 13 & 1 / 3 / 12 & 1 \\
+\midrule
+Tổng & 99 & 32 / 9 / 58 & 30 / 9 / 60 & 27 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Theo bản tổng hợp, R05 và R07 không có bản ghi cảnh báo. Cần kiểm tra nhật ký để xác nhận trạng thái quét của hai kho. Tổng theo nhóm, kho và ngữ cảnh khớp với Bảng~\ref{tab:cap-bc}. Nhóm chưa đối chiếu từng cảnh báo với tệp, PR và nhật ký chạy.

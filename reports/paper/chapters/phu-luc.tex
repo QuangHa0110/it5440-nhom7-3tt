@@ -1,15 +1,20 @@
-\chapter{Yêu cầu gửi công ty}
+\chapter{Tiến độ triển khai tại công ty Z}
 \label{app:yeu-cau}
-Danh sách dưới đây dùng để trao đổi với đầu mối của \congtyZ{} trước khi triển khai.
+Tính đến ngày 14/12/2026, nhóm đã hoàn thành hai tuần thử nghiệm trên PR mới tại \congtyZ{}. Bot chỉ đăng bình luận và không chặn hợp nhất mã. Nhóm chưa có đủ căn cứ để khuyến nghị mở rộng triển khai.
 
-\begin{enumerate}
-  \item Xác định từ một đến ba kho phù hợp, ngôn ngữ của từng kho, tần suất PR, hệ thống quản lý mã và quy trình CI hiện tại.
-  \item Xác nhận phạm vi phát lại PR lịch sử và phạm vi chạy trên PR mới. Đề xuất ít nhất hai tuần ở chế độ chỉ bình luận, không chặn hợp nhất mã.
-  \item Cấp quyền đọc cho người được chỉ định và quyền đăng bình luận cho tài khoản bot. Ghi rõ môi trường xử lý mã, người có quyền truy cập và yêu cầu lưu giữ dữ liệu.
-  \item Xác nhận môi trường của mô hình chạy tại chỗ hoặc phạm vi cho phép gửi đoạn mã đến nhà cung cấp bên ngoài bằng văn bản.
-  \item Bố trí buổi trao đổi khoảng 30 phút với trưởng nhóm kỹ thuật và một đến hai kỹ sư hỗ trợ xác minh khoảng 50 cảnh báo cần hiểu bối cảnh dự án.
-  \item Thống nhất cách thu phản hồi, nội dung số liệu tổng hợp được công bố và quy trình duyệt văn bản xác nhận đã ẩn danh.
-\end{enumerate}
+\section*{Kết quả đã ghi nhận}
+\begin{itemize}
+  \item \textbf{Cài đặt.} Nhóm đã kết nối bot với ba kho mã Java qua một công việc Jenkins trung tâm. Công ty cho phép gửi các đoạn mã đã che thông tin nhạy cảm tới mô hình trên hạ tầng đám mây.
+  \item \textbf{Theo dõi PR.} Trong 22~PR đã quét, 11~PR có tổng cộng 17~cảnh báo mới. Nhóm ghi nhận 14~cảnh báo đã được sửa trước khi hợp nhất và không còn xuất hiện khi quét lại. Trong ba cảnh báo còn lại, hai cảnh báo được tác giả PR phản hồi là báo nhầm và một cảnh báo bị bỏ qua.
+  \item \textbf{Xác nhận của công ty.} Trong giấy xác nhận ngày 26/11/2026, công ty ghi nhận bot hỗ trợ phát hiện sớm và phân loại cảnh báo khi rà soát mã (Mục~\ref{sec:xac-nhan}).
+\end{itemize}
+
+\section*{Các việc còn lại trước khi mở rộng}
+\begin{itemize}
+  \item \textbf{Đánh giá tác động.} Nhóm chuyển thẳng sang chế độ bình luận, bỏ qua giai đoạn chạy ngầm. Để so sánh với giai đoạn trước khi cài bot, nhóm còn thiếu số liệu về tỉ lệ cảnh báo tự biến mất trên PR lịch sử.
+  \item \textbf{Kiểm chứng kết quả.} Cần đối chiếu các bản sửa, bổ sung tên luật còn thiếu cho ba cảnh báo và thu thập nhãn độc lập để đánh giá độ đúng của bộ lọc. Nhóm chưa có kết quả khảo sát hoặc phỏng vấn lập trình viên.
+  \item \textbf{Vận hành.} Cần rà soát việc tách quyền giữa các bước Jenkins, hoàn thiện hồ sơ cấu hình, đo thời gian CI tăng thêm và xác định chi phí trên mỗi PR.
+\end{itemize}
 
 \chapter{Tiêu chí gán nhãn}
 \label{app:nhan}

@@ -16,7 +16,7 @@
 \usepackage{fancyhdr}
 \usepackage{xcolor}
 \usepackage[unicode,hidelinks,plainpages=false]{hyperref}
-\hypersetup{pdftitle={IT5440 -- Nhóm 7 -- Bản nháp nội bộ chờ công ty Z duyệt},pdfauthor={Nhóm 7}}
+\hypersetup{pdftitle={IT5440 -- Nhóm 7 -- BẢN NỘP NGÀY 14/12/2026},pdfauthor={Nhóm 7}}
 
 % --- Phông: Times New Roman nếu có, không thì TeX Gyre Termes (Overleaf, Linux) ---
 \IfFontExistsTF{Times New Roman}
@@ -69,13 +69,11 @@
 \numberwithin{equation}{chapter}
 
 % --- Số trang ở giữa, cuối trang ---
-\newcommand{\draftnotice}{\footnotesize\color{black!70}Bản nháp nội bộ \enspace\textbar\enspace Chờ công ty Z duyệt số liệu}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[R]{\draftnotice}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0pt}
-\fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\draftnotice}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 
 % --- Macro dùng chung ---
 \newcommand{\TODO}[1]{\textcolor{red}{[CẦN BỔ SUNG: #1]}}

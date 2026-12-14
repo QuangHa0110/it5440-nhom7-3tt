@@ -67,7 +67,7 @@ Hình~\ref{fig:binh-luan-demo} minh họa một bình luận tổng hợp trong 
 \label{sec:an-toan}
 Các đoạn mã và chú thích trong PR được đưa vào mô hình dưới dạng dữ liệu được phân cách với chỉ dẫn. Mô hình trả về nhận định dạng văn bản và không có công cụ để chạy lệnh hay sửa mã. Bot giới hạn nội dung gửi theo nhu cầu của từng cảnh báo và làm sạch văn bản trước khi đăng. Bộ quét thông tin xác thực tích hợp được bật mặc định và nhận diện theo mẫu, chẳng hạn khóa riêng, mã truy cập và giá trị gán cho mật khẩu. Bộ dựng ngữ cảnh và bước chuẩn bị chỉ dẫn cùng dùng các mẫu này để che giá trị trước khi gửi mã cho mô hình.
 
-Thiết kế quyền truy cập phân biệt quyền đọc để quét mã với quyền đăng bình luận. Việc tách các quyền này trong công việc Jenkins được nêu là hạng mục cần rà soát trước khi mở rộng. Theo nhóm, đợt thử Jenkins tại \congtyZ{} sử dụng mô hình Claude Sonnet~5.5 và công ty đã chấp thuận bằng văn bản việc gửi đoạn mã đã che thông tin nhạy cảm tới mô hình chạy trên hạ tầng đám mây. Việc sử dụng số liệu trong báo cáo cần được công ty duyệt riêng. Thông tin xác thực, mã nguồn nội bộ và đầu ra quét thô được quản lý trong phạm vi được cấp quyền.
+Thiết kế quyền truy cập phân biệt quyền đọc để quét mã với quyền đăng bình luận. Việc tách các quyền này trong công việc Jenkins được nêu là hạng mục cần rà soát trước khi mở rộng. Theo nhóm, đợt thử Jenkins tại \congtyZ{} sử dụng mô hình Claude Sonnet~5.5 và công ty đã chấp thuận bằng văn bản việc gửi đoạn mã đã che thông tin nhạy cảm tới mô hình chạy trên hạ tầng đám mây. Thông tin xác thực, mã nguồn nội bộ và đầu ra quét thô được quản lý trong phạm vi được cấp quyền.
 
 \begin{figure}[!htbp]
 \centering

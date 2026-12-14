@@ -47,9 +47,18 @@ Khảo sát ẩn danh dành cho lập trình viên đã thấy bình luận củ
 
 Câu hỏi mở: Bạn thường bỏ qua cảnh báo trong tình huống nào? Bot nên thay đổi điều gì để bạn dễ ra quyết định hơn?
 
-\chapter{Thư xác nhận của công ty}
+\ifdefined\CompanyLetterFile
+\chapter{Xác nhận về tính ứng dụng của đề tài}
 \label{app:xac-nhan}
-Bản thư xác nhận đã ẩn danh về đợt thử sẽ được bổ sung sau khi \congtyZ{} duyệt. Nội dung cần đối chiếu gồm thời gian và phạm vi triển khai, số kho và PR, chế độ chỉ bình luận, số liệu tổng hợp được phép sử dụng, nhận xét của đầu mối kỹ thuật và ngày xác nhận.
+{\centering
+\includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{\CompanyLetterFile}\par}
+\else
+\chapter{Phạm vi số liệu và cách ẩn danh}
+\label{app:xac-nhan}
+Trong đợt thử Jenkins kéo dài hai tuần, nhóm tổng hợp số PR, số cảnh báo và cách lập trình viên xử lý cảnh báo. Báo cáo dùng tên quy ước \emph{công ty~Z} và không nêu tên dự án hay danh tính lập trình viên.
+
+Trong đợt quét riêng ngày 13/12/2026, nhóm dùng các mã R01--R10 thay cho tên kho. Phụ lục~\ref{app:muoi-kho} trình bày số liệu theo nhóm cảnh báo và theo kho. Báo cáo không kèm mã nguồn nội bộ hay kết quả quét thô của công ty.
+\fi
 
 \chapter{Số liệu ghép cặp theo nhóm và kho mã}
 \label{app:muoi-kho}

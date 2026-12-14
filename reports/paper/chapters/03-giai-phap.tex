@@ -1,0 +1,40 @@
+\chapter{Giải pháp đề xuất}
+\label{ch:giai-phap}
+% Nguồn: proposal mục 6, docs/thiet-ke-tong-the.md.
+
+\section{Luồng xử lý trên pull request}
+\label{sec:luong}
+\TODO{Hình tổng quan: sự kiện PR, quét, lọc, một comment. Đặt hình trong \texttt{figures/}.}
+% Ví dụ chèn hình (tên hình đặt phía dưới):
+% \begin{figure}[ht]\centering
+%   \includegraphics[width=0.9\textwidth]{figures/luong-pr.pdf}
+%   \caption{Luồng xử lý một pull request}\label{fig:luong-pr}
+% \end{figure}
+
+\section{Ba cách so sánh}
+\label{sec:ba-cach}
+\begin{table}[ht]
+\centering
+\caption{Ba cách so sánh}\label{tab:ba-cach}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Cách} & \textbf{Dữ liệu đưa vào} & \textbf{Vai trò} \\
+\midrule
+A & Chỉ kết quả công cụ quét & Mốc so sánh \\
+B & Cảnh báo cùng khoảng mười dòng mã quanh vị trí & Lọc bằng LLM, ngữ cảnh ngắn \\
+C & Cảnh báo cùng ngữ cảnh luồng dữ liệu & Lọc bằng LLM, ngữ cảnh luồng dữ liệu \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Ngữ cảnh luồng dữ liệu}
+\label{sec:ngu-canh}
+\TODO{Proposal mục 6.3.}
+
+\section{Đầu ra của mô hình và nội dung comment}
+\label{sec:dau-ra}
+\TODO{Proposal mục 6.4, 6.5.}
+
+\section{An toàn kỹ thuật}
+\label{sec:an-toan}
+\TODO{Proposal mục 6.6: dữ liệu gửi đi, khóa, giới hạn.}

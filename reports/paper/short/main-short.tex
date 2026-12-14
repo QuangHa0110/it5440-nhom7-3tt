@@ -1,0 +1,353 @@
+% Short paper (arXiv-style), English, two columns. Builds with pdfLaTeX (what arXiv uses):
+%   cd short && latexmk -pdf main-short.tex
+% Source of facts: docs/project/proposal-llm-loc-canh-bao-pr.md. Shares ../references.bib.
+% Rules: no company name, no internal project names, no raw scan output (public repo).
+% Only aggregate, anonymized numbers approved by the company (reports/results/).
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,graphicx,booktabs,xcolor,url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{array}
+\usepackage{flafter}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.85}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.75}
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{Filtering Static-Analysis Warnings on Pull Requests with LLMs: An Industrial Case Study}
+
+\author{\IEEEauthorblockN{Dang Van Quang Ha\textsuperscript{1}, Tran Duc Tuan Kien\textsuperscript{1}, Nguyen Hoang Giang Anh\textsuperscript{1}, Vu Dinh Minh\textsuperscript{1},\\ Le Quynh Lan\textsuperscript{1}, Nguyen Hoang Son\textsuperscript{1}, Nguyen Quang Tri\textsuperscript{1}, Huynh Quyet Thang\textsuperscript{2}}
+\IEEEauthorblockA{\textsuperscript{1}Group 7, IT5440, Hanoi University of Science and Technology\\
+\{Ha.DVQ252578M, Kien.TDT252780M, Anh.NHG251332M, Minh.VD252585M,\\ Lan.LQ252577M, Son.NH261127M, Tri.NQ252779M\}@sis.hust.edu.vn\\
+\textsuperscript{2}School of Information and Communication Technology, Hanoi University of Science and Technology\\
+thanghq@soict.hust.edu.vn}}
+
+\maketitle
+
+\begin{abstract}
+% 150--200 words: problem, approach, setting, main result, implication.
+We report a working continuous-integration bot for filtering static-analysis warnings during pull request (PR) review, evaluated through a two-week deployment at company~Z and a paired benchmark comparison. The bot identifies newly introduced warnings, adds large language model (LLM) assessments, and updates one review comment. We compare unfiltered scanner output (A), filtering with a local code window (B), and filtering with data-flow context (C). Across 22 PRs in three Java repositories, 11 PRs introduced 17 warnings (0.77 per PR). Both filters kept all company warnings visible; 14 disappeared in a rescan before merge (82\%; 95\% CI 59--94\%). On OWASP BenchmarkJava, C classified 152/163 warnings correctly versus 122/163 for B (exact McNemar, $p \approx 9.25 \times 10^{-6}$). C collapsed 68/74 false warnings and 3/89 genuine-defect warnings, compared with 51/74 and 1/89 for B. These findings document integration into industrial PR review and a benchmark accuracy gain with an explicit filtering trade-off. Company labels and a historical baseline remain unavailable, limiting conclusions about industrial filtering effectiveness and the bot's effect.
+\end{abstract}
+
+\begin{IEEEkeywords}
+static analysis, false positives, large language models, pull requests, code review, case study
+\end{IEEEkeywords}
+
+\section{Introduction}
+% Problem, why it matters, gap, what we did. End with RQs and contributions.
+Pull request (PR) review offers an opportunity to present static-analysis warnings while the relevant code is already under examination. Whether developers act on those warnings depends in part on their relevance and timing. At Google, warnings that prompt no positive developer action count as \emph{effective false positives}, and checks used in code review are expected to keep this rate below 10\%~\cite{sadowski2018google}. At Facebook, a diff-time deployment, which reports bugs during code review, saw a 70\% fix rate, whereas an offline deployment that presented bug lists outside the engineers' workflow saw 0\%~\cite{distefano2019facebook}. These observations motivate presenting relevant warnings during PR review; filtering additionally seeks to reduce the burden of reviewing false warnings.
+
+Large language models (LLMs) can classify a warning using its description and surrounding code. Recent studies report that LLM agents identify up to 93.3\% of false warnings among CodeQL alerts on real-world Java code~\cite{xiong2026sifting}, and that hybrid LLM and static-analysis techniques eliminate 94--98\% of false warnings in an industrial setting~\cite{du2026reducing}. A high removal rate alone, however, does not establish the value of a filter: the balance between false warnings removed and genuine-defect warnings collapsed depends on the false-warning prevalence of the intended deployment.
+
+We developed a continuous-integration (CI) bot and ran it for two weeks at company~Z on warnings introduced by PRs. The bot classifies each new warning and summarizes the results in one comment; it neither blocks merges nor modifies code. We compare scanner output without filtering (A), LLM filtering with a local code window (B), and LLM filtering with additional data-flow context (C). We complement the pilot with a paired comparison of B and C on OWASP BenchmarkJava, whose test cases have known answers.
+
+We ask the following research questions.
+\begin{itemize}
+  \item \textbf{RQ1} How many warnings does the scanner raise on the company's code, how many are false, and how are they handled today?
+  \item \textbf{RQ2} How many false warnings does the LLM remove, and how many real bugs does it wrongly remove? Does data-flow context help? How does a locally hosted model compare with a cloud model?
+  \item \textbf{RQ3} Are the warnings shown on pull requests acted on, and what are the CI time and cost?
+\end{itemize}
+We combine observations from live PR review with an answer-key benchmark comparison. The pilot characterizes warning volume, filter decisions and pre-merge disappearance; the benchmark compares classification accuracy and the balance between false warnings collapsed and genuine-defect warnings retained.
+
+\textbf{Contributions.}
+\begin{itemize}
+  \item A PR review bot that scans the head and base revisions, keeps only new warnings, adds LLM assessments and updates one summary comment; a Jenkins job and a GitHub App share the same core, and the three variants share one set of input warnings. The bot is available at \url{https://github.com/QuangHa0110/it5440-nhom7-3tt}.
+  \item Industrial observations from 22 PRs across three Java repositories, documenting low new-warning volume and pre-merge disappearance of most displayed warnings.
+  \item A paired benchmark comparison showing higher classification accuracy for data-flow context, together with a prevalence-sensitive metric exposing the trade-off between false-warning removal and genuine-defect-warning loss.
+\end{itemize}
+
+\section{Background and Related Work}
+\textbf{Static analysis and false warnings.} Security analyzers identify suspicious code patterns or data flows from a \emph{source}, such as a request parameter, to a \emph{sink}, such as an SQL query. A \emph{sanitizer} checks or transforms the data before it reaches the sink. In this study, a warning is a \emph{true positive} when a feasible execution path exposes the reported defect, and a \emph{false positive} when the reported defect cannot occur. We call technically incorrect warnings \emph{false warnings} and technically correct warnings \emph{genuine-defect warnings} (the ``real bugs'' of RQ2); their reference labels are \emph{False} and \emph{True}. Static analysis also has incomplete coverage: a single tool flagged the vulnerable function in only 52\% of vulnerability-introducing commits~\cite{charoenwet2024empirical}. The Semgrep Community Edition configuration used here does not resolve data flow across function boundaries, so context outside the reported function must be assessed by the filter.
+
+\textbf{LLM-based filtering.} Prior work evaluates both the ability to identify false positives and the context needed to make that decision. Xiong and Zhang compare LLM agents for vulnerability false-positive filtering; on OWASP Benchmark, the agents reduce an initial false-positive rate of over 92\% to as low as 6.3\%~\cite{xiong2026sifting}. The same best configuration, however, labeled 314 of 1,411 completed vulnerable cases as false positives, a loss that would be hidden if its decisions drove automatic suppression. Du et al.\ study 433 industrial warnings, of which 76\% are false, and report that hybrid LLM and static-analysis techniques eliminate 94--98\% of false warnings at 0.0011--0.12~USD per warning~\cite{du2026reducing}. Their study covers three bug types (null-pointer dereference, division by zero and out-of-bounds access) and does not evaluate PR-based review. IRIS uses an LLM to infer taint specifications and to analyze context, raising the vulnerabilities detected on CWE-Bench-Java from 27 with CodeQL to 55 with GPT-4~\cite{li2024iris}; this measures detection coverage on known vulnerabilities rather than the triage of warnings a tool has already raised. ZeroFalse~\cite{iranmanesh2025zerofalse} adds flow traces and weakness information to each warning, and LLM4FPM~\cite{chen2024precise} slices precise line-level context from a code property graph. These approaches use different forms of code context, each evaluated on its own benchmark, labels and metric; our comparison evaluates a local window against sink-oriented context on identical scanner warnings.
+
+\textbf{LLM code review in industry.} Studies of deployed reviewers examine whether developers or security engineers accept the generated comments. In a shadow deployment on industrial PRs, security engineers validated 54\% of the comments produced by AgenticSCR, an agentic secure code reviewer~\cite{charoenwet2026agenticscr}. At Atlassian, 38.7\% of comments from an LLM code reviewer led to code changes~\cite{tantithamthavorn2026rovodev}. These systems generate review comments directly, whereas our bot filters warnings from a static analyzer.
+
+\textbf{Studies that shaped the design.} Four further studies inform our design rather than our evaluation. Idan et al.\ analyze 126 open-source repositories used in onboard satellite software, combining several scanners and fingerprint-based deduplication of findings~\cite{idan2026satellite}; we use fingerprints to match warnings between the two revisions of a PR. QLCoder synthesizes CodeQL queries with an LLM agent and counts a query as correct only if it flags the vulnerable version and not the patched one; it succeeds on 53.4\% of 176 CVEs across 111 Java projects, and in a separate 20-CVE comparison the full configuration reached 50\% versus 10\% for the agent alone~\cite{wang2025qlcoder}. We adopt this pairwise scoring for the planned CVE calibration. GONDAR organizes knowledge around sinks to direct fuzzing of Java programs and exploits 41 vulnerabilities, compared with eight for Jazzer~\cite{fleischer2026sink}; variant~C likewise starts at the sink of a warning and collects the context linking it to potential sources. P2Patch validates vulnerability fixes with evidence independent of the evidence used to build them, raising the average coverage of upstream-blocked exploit paths from 78.1\% to 84.7\% on 101 CVE subjects~\cite{iranmanesh2026p2patch}; we apply the same independence when selecting configurations and scoring verdicts.
+
+Table~\ref{tab:related} contrasts the unit of analysis and measure of the closest studies with the questions of this study.
+
+\begin{table*}[t]
+\centering
+\caption{Related evaluations and the corresponding question in this study}\label{tab:related}
+\begin{tabular}{@{}L{0.17\textwidth}L{0.38\textwidth}L{0.38\textwidth}@{}}
+\toprule
+Study & Unit of analysis and measure & Question in this study \\
+\midrule
+Xiong and Zhang~\cite{xiong2026sifting} & Warnings and test cases; false warnings filtered and genuine vulnerabilities retained & Same scanner warnings under two context configurations, inside a PR workflow \\
+Du et al.~\cite{du2026reducing} & 433 industrial warnings of three bug types; false warnings eliminated and cost per warning & Security warnings on PRs; trade-off reported as a function of prevalence \\
+IRIS~\cite{li2024iris} & Known vulnerabilities; number detected & Keep-or-collapse decisions on warnings already raised, not detection \\
+AgenticSCR~\cite{charoenwet2026agenticscr} & Security review comments; share validated by security engineers & Filtered scanner warnings; developer handling rather than expert validation \\
+RovoDev~\cite{tantithamthavorn2026rovodev} & Code review comments; share followed by code changes & Security warnings; handling measured separately from technical correctness \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Gap.} Our study examines warning filtering within a PR workflow, with particular attention to genuine-defect warnings collapsed, the prevalence of false warnings, and CI cost. The paired design compares the two context configurations on the same warnings.
+
+\section{Approach}
+\label{sec:approach}
+% Figure: PR event -> scan -> filter -> one comment.
+Figure~\ref{fig:pipeline} outlines the PR pipeline. For each opened or updated PR, the trigger passes the repository identifier and the two revisions to the core pipeline. The bot scans the head revision and the base revision, usually the merge base of the head and the target branch, with the same Semgrep rules; it then normalizes and deduplicates the findings and keeps warnings present in the head but absent from the base. Each warning receives a fingerprint derived from its rule, file path, enclosing symbol and code snippet. Because the fingerprint excludes line numbers, moving an otherwise unchanged warning does not by itself make the warning new. The filtering variants operate on this shared set of warnings, and the bot posts one summary comment.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize, node distance=3.2mm and 1.8mm, >={Stealth[length=1.6mm]},
+  box/.style={draw, rounded corners=1.5pt, align=center, minimum height=6.2mm, inner sep=2pt, fill=white},
+  stp/.style={box, text width=0.64\columnwidth},
+  var/.style={box, text width=0.20\columnwidth, minimum height=9mm},
+  store/.style={box, fill=gray!12, text width=0.11\columnwidth, minimum height=9mm},
+  line/.style={->, thick}]
+\node[stp] (evt) {PR opened or updated (Jenkins job or GitHub App)};
+\node[stp, below=of evt] (scan) {Scan base and head with the same Semgrep rules};
+\node[stp, below=of scan] (new) {Normalize, fingerprint (rule, path, symbol, snippet), keep new warnings};
+\node[var, below=5mm of new] (B) {\textbf{B} code window\\$\rightarrow$ LLM};
+\node[var, left=of B] (A) {\textbf{A} scanner\\output only};
+\node[var, right=of B] (C) {\textbf{C} data-flow\\context $\rightarrow$ LLM};
+\node[stp, below=5mm of B] (pol) {Validate JSON verdict; display policy (collapse only valid \texttt{likely\_false})};
+\node[stp, below=of pol] (cmt) {Post or update one summary comment on the PR};
+\node[stp, below=of cmt] (dev) {Developer reads comment, replies \texttt{fp}/\texttt{tp}, changes code};
+\node[store, right=3mm of cmt] (db) {Result\\store};
+\draw[line] (evt) -- (scan);
+\draw[line] (scan) -- (new);
+\draw[line] (new.south) -- ++(0,-1.6mm) -| (A.north);
+\draw[line] (new.south) -- (B.north);
+\draw[line] (new.south) -- ++(0,-1.6mm) -| (C.north);
+\draw[line] (A.south) |- ++(0,-1.6mm) -| (pol.north);
+\draw[line] (B.south) -- (pol.north);
+\draw[line] (C.south) |- ++(0,-1.6mm) -| (pol.north);
+\draw[line] (pol) -- (cmt);
+\draw[line] (cmt) -- (dev);
+\draw[line] (pol.east) -| node[pos=0.75, right] {verdicts} (db.north);
+\draw[line] (dev.east) -| node[pos=0.75, right] {feedback} (db.south);
+\draw[line, dashed] (dev.west) -- ++(-4mm,0) coordinate (lp) -- (lp |- evt.west) node[midway, above, sloped] {new commit} -- (evt.west);
+\end{tikzpicture}
+\caption{How the bot handles a pull request. All three variants receive the same new warnings; the comment shows one selected variant, and developers' replies and later rescans are recorded.}\label{fig:pipeline}
+\end{figure}
+
+Table~\ref{tab:variants} summarizes the three variants. Evaluation runs use the same warnings for A, B and C; the PR comment displays one selected variant. The implementation defaults to B. The planned protocol will select a variant on a development set: among variants that remove at least 50\% of false warnings, the one that collapses the fewest genuine-defect warnings, breaking ties by cost. If no variant meets the criterion, all warnings remain visible with the LLM assessments.
+
+\begin{table}[t]
+\centering
+\caption{The three compared variants}\label{tab:variants}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Variant & Input to the filter & Role \\
+\midrule
+A & Scanner output only & Baseline \\
+B & Warning + code window & LLM, short context \\
+C & Warning + data-flow context & LLM, data-flow context \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Data-flow context (C).} A tree-sitter-based syntactic analysis starts at the warning location and traces variables reaching the sink towards potential sources, up to two call steps and at most three call sites per lookup, within a budget of 12,000 characters; if no flow can be extracted, it falls back to the code window and records why. A manually maintained catalog covers Java sources such as request parameters, headers, cookies, request bodies and environment variables, and sinks in twelve CWE classes. Name patterns such as escape, encode and validate identify candidate sanitizers; a matching name alone does not establish that sanitization is sufficient. The extracted context includes the available source and sink information, candidate sanitizers, the enclosing function, and its callers and callees. Missing context is listed explicitly for the LLM to consider.
+
+\textbf{LLM output.} Each LLM-based variant makes one initial classification call per warning, without tool access, and permits one repair call. The response must follow a JSON schema containing a label (\texttt{likely\_true}, \allowbreak\texttt{likely\_false} or \allowbreak\texttt{unknown}), an explanation, line references supporting the verdict, and a description of missing context. The prompt requires \texttt{unknown} when the supplied evidence is insufficient. If the response is malformed, truncated or cites evidence outside the supplied code, the bot asks the model to repair it once; if the second response also fails, the assessment is marked invalid and the warning stays visible.
+
+\textbf{Comment.} The summary comment gives the rule, CWE, location and LLM explanation for each warning. Warnings labeled \texttt{likely\_false} appear in a collapsed section that developers can expand; warnings labeled \texttt{unknown} remain visible. Developers can submit feedback using \texttt{fp} or \texttt{tp} followed by the warning's short identifier. Severity thresholds and the maximum number of displayed warnings are configured separately from the decision to collapse. When a new run occurs, the bot updates its existing comment instead of posting another one. The comment reports individual assessments without declaring the PR safe. Figure~\ref{fig:comment} shows a comment from the end-to-end test on a demonstration Gitea repository.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth, trim=60 105 380 500, clip]{../figures/bot-comment-gitea.png}
+\caption{Bot comment from the end-to-end test on a demonstration Gitea repository. The comment lists two warnings (CWE-89 and CWE-79) with location, explanation and short identifier, in the developers' language; the replies below are demonstration-test \texttt{fp} and \texttt{tp} feedback.}\label{fig:comment}
+\end{figure}
+
+\textbf{Safety limits.} PR code is treated as untrusted input, including text that could attempt to influence the classifier. A built-in secret detector masks private keys, access tokens and password assignments before code is sent, and only the snippet and extracted context leave the company. The design separates read access for scanning from permission to comment; separating them inside the Jenkins job is pending review before wider rollout. Company~Z approved in writing that redacted snippets may be sent to the cloud model. Each run records elapsed time and token usage. When the model times out, the token budget is exhausted or the output is invalid, the warning has no valid assessment and stays visible.
+
+\section{Study Design}
+% Case-study design (empirical standards \cite{acm2020standards}).
+The study design follows the ACM SIGSOFT empirical standard for case studies~\cite{acm2020standards}. We report two completed evaluations: a company pilot and a benchmark comparison. Independent labeling of company warnings, configuration selection and CVE calibration belong to the planned protocol, which requires the configuration to be frozen before the evaluation run and reference labels to be assigned by people, without AI-generated labels.
+
+We separate the technical correctness of a warning, judged against reference labels, from how developers handle it, observed on PRs; the planned company evaluation will select configurations on development data, while the completed benchmark comparison uses the supplied answer key; and we report gains together with losses and the scope of each conclusion.
+
+\textbf{Setting.} Company~Z hosts its code on an internal server and runs CI on Jenkins. The pilot covered three repositories whose main language is Java. We deployed the bot as a central Jenkins job that receives requests from the code host, checks an allowlist of repositories, fetches both revisions, runs the core pipeline, and posts or updates the comment, so repositories are added or removed by configuration. A GitHub App variant was used for public demonstrations.
+
+\textbf{Deployment.} The proposal planned three phases: historical replay to obtain a baseline, a shadow mode that stores results without posting, and a comment-only mode. The pilot performed neither historical replay nor shadow mode; it went directly to comment-only mode and ran for two weeks on every new PR, without blocking merges.
+
+\textbf{Data collection.} Table~\ref{tab:scope} maps each research question to its data source and to the measures available. We counted warnings, replies on PRs and rescan results by hand, and recorded the duration of Jenkins runs and estimated token usage. We record whether a warning disappears in a rescan before the PR is merged; determining whether the underlying defect was fixed requires inspecting the changes.
+
+\begin{table}[t]
+\centering
+\caption{Measurement scope by research question}\label{tab:scope}
+\begin{tabular}{@{}L{0.07\columnwidth}L{0.38\columnwidth}L{0.42\columnwidth}@{}}
+\toprule
+RQ & Source and unit & Measures available \\
+\midrule
+RQ1 & New PRs scanned in two weeks at Z & Warning density; distribution by rule \\
+RQ2 & Warnings at Z; BenchmarkJava warnings & Decisions at Z; FP-removal, TP-loss and accuracy on the benchmark \\
+RQ3 & Shown warnings and Jenkins runs at Z & Pre-merge disappearance, replies, run time, estimated tokens \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Configuration.} The bot used Semgrep Community Edition 1.185.0 with the \texttt{p/default} ruleset (1,074 rules), pinned by a hash lock file. The LLM was Claude Sonnet 5.5 with prompt version~v1, in both the pilot and the benchmark cross-check. Variant~B used ten lines of code on either side of the warning in the pilot and forty in the benchmark.
+
+\textbf{Benchmark cross-check.} To compare B and C against ground truth, we used OWASP BenchmarkJava 1.2 with a separate configuration frozen by the Git tag \texttt{eval-freeze-1}: Semgrep CE 1.185.0 with 3 custom and 29 registry rules. On 147 test cases, 163 warnings matched the weakness class of their test case and were scored against the answer key; 24 warnings of other classes were excluded. A warning counts as collapsed when the valid assessment is \texttt{likely\_false}; \texttt{unknown} answers count as not collapsed.
+
+\textbf{Labels.} Reference labels for the company's warnings have not yet been assigned. The protocol uses three labels: \emph{True}, \emph{False} and \emph{Undetermined}. True requires a feasible path from a data source or triggering condition to the reported location without adequate protection. False requires a concrete justification, such as input outside the rule's relevant scope, an adequate check, infeasible code, or a rule matching the wrong pattern. Cases without enough evidence remain Undetermined. Each label records a one-sentence reason and the evidence used.
+
+Data will be split into development and evaluation sets by time, holding out one repository for evaluation when several are available. Two people will label each evaluation warning independently without seeing the variants' decisions, and a third will adjudicate disagreements; agreement is measured with Cohen's kappa.
+
+\textbf{Metrics.} For RQ1, we report warnings per PR; once labels exist, the false-warning rate $p$ is the number of False warnings divided by the number labeled True or False. For RQ2,
+\begin{gather}
+  \text{FP-removal} = \frac{|\textit{False} \cap \text{\texttt{likely\_false}}|}{|\textit{False}|},\\
+  \text{TP-loss} = \frac{|\textit{True} \cap \text{\texttt{likely\_false}}|}{|\textit{True}|},
+\end{gather}
+together with the share of \texttt{unknown} answers. The primary RQ2 measure is the number of false warnings collapsed per genuine-defect warning collapsed, $p\,r_F / ((1-p)\,r_T)$, where $r_F$ is FP-removal and $r_T$ is TP-loss. It describes a filtering trade-off; we did not measure reviewer time saved. For example, a filter with $r_F = 95\%$ and $r_T = 5\%$ yields about 60 at $p = 76\%$, the prevalence reported by Du et al.~\cite{du2026reducing}, but 5.4 at $p = 22\%$. We compute it at the false-warning rate of the labeled set and use 22\% and 76\% as sensitivity scenarios; when TP-loss is zero, we report the counts and leave the ratio undefined. For RQ3, the disappearance rate is the share of shown warnings that disappear before merge, and the effective false-positive rate~\cite{sadowski2018google} is the share that the PR author reported as false or that was ignored. We also report the duration of Jenkins runs and estimated tokens per PR. Following the proposal, the filter is considered worthwhile if it collapses at least 50\% of false warnings, collapses at most 10\% of genuine-defect warnings, adds a median of at most 15 minutes to CI at an acceptable cost per PR, and if the pre-merge disappearance rate exceeds the historical rate with an effective false-positive rate below 10\%.
+
+\textbf{Planned evaluation.} The protocol targets 100--200 replayed and new PRs from one to three repositories and at least 200 labeled warnings. A calibration on 30 vulnerable and patched version pairs from Vul4J~\cite{bui2022vul4j} and recent Java cases will count a variant as passing when it retains the target warning on the vulnerable version and does not retain it on the patched version; scanner misses on vulnerable versions are reported separately. Developer assessments will be collected with a short anonymous survey and interviews.
+
+\textbf{Statistics.} Every rate is reported with its count and denominator; FP-removal, TP-loss, pre-merge disappearance and effective false positives also carry 95\% Wilson confidence intervals. B and C are compared on the same warnings with an exact two-sided McNemar test on the discordant pairs. A bootstrap over PRs, to account for dependence among warnings from the same PR, and the CVE calibration are planned but not yet run, as is a stability check of three repeated runs on 50 warnings.
+
+\section{Results}
+% Only approved aggregate numbers. Tables generated by scripts, not typed by hand.
+\subsection{RQ1: Warning landscape}
+New-warning volume was low during the pilot: 17 warnings across 22 PRs (0.77 per PR), with 11 PRs receiving warnings (1.55 per such PR). Table~\ref{tab:weekly} gives the weekly counts and Table~\ref{tab:rules} the distribution by rule; three rule names were not recorded. Log injection (CWE-93) and direct response writing (CWE-79) dominated the first week, and unencrypted sockets (CWE-319) and command injection (CWE-78) the second.
+
+\begin{table}[t]
+\centering
+\caption{PRs and new warnings at company Z by week}\label{tab:weekly}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Measure & Week 1 & Week 2 & Total \\
+\midrule
+PRs scanned & 10 & 12 & 22 \\
+PRs with new warnings & 6 & 5 & 11 \\
+New warnings & 8 & 9 & 17 \\
+Warnings per PR scanned & 0.80 & 0.75 & 0.77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{New warnings by rule at company Z (22 PRs, two weeks)}\label{tab:rules}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Rule & CWE & Week 1 & Week 2 \\
+\midrule
+\texttt{crlf-injection-logs} & 93 & 4 & 0 \\
+\texttt{no-direct-response-writer} & 79 & 3 & 0 \\
+\texttt{unencrypted-socket} & 319 & 0 & 3 \\
+\texttt{command-injection} & 78 & 0 & 2 \\
+Sensitive-data logging (name not recorded) & -- & 0 & 2 \\
+\texttt{use-of-md5} & 328 & 1 & 0 \\
+\texttt{jwt-none-alg} & 327 & 0 & 1 \\
+SQL injection (name not recorded) & 89 & 0 & 1 \\
+\midrule
+Total & & 8 & 9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ2: Filtering effectiveness}
+Both filtering variants kept all 17 company warnings visible (Table~\ref{tab:zdecisions}); C gave one more conclusive assessment than B.
+
+\begin{table}[t]
+\centering
+\caption{Assessments of B and C on the 17 warnings at company Z}\label{tab:zdecisions}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Assessment & B & C \\
+\midrule
+\texttt{likely\_true} (visible) & 14 & 15 \\
+Collapsed (\texttt{likely\_false}) & 0 & 0 \\
+\texttt{unknown} or error (visible) & 3 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On BenchmarkJava (Table~\ref{tab:bench}), C classified 152 of 163 warnings correctly, compared with 122 for B; a warning is correct when \texttt{likely\_true} or \texttt{likely\_false} matches the answer key, and \texttt{unknown} counts as incorrect. The discordant pairs favored C, 38 to 8 (exact McNemar, $p \approx 9.25 \times 10^{-6}$). C collapsed 68 of 74 false warnings and 3 of 89 genuine-defect warnings; B collapsed 51 and 1. B had 29 \texttt{unknown} answers and 12 incorrect definitive labels; C had four and seven, respectively. These net reductions account for the 30 additional correct classifications.
+
+
+
+At the benchmark's false-warning rate (74/163), B collapses about 51 false warnings per genuine-defect warning collapsed and C about 23. C thus improved accuracy and false-warning removal, whereas B achieved the higher trade-off ratio; neither variant dominates across these measures. These descriptive ratios depend on very small loss counts (one and three) and do not establish a stable configuration ranking.
+
+\begin{table}[t]
+\centering
+\caption{Benchmark classification of 163 scanner warnings (74 false, 89 genuine) from 147 test cases. Correct: the label matches the answer key; \texttt{unknown} counts as incorrect. Ranges are 95\% Wilson CIs.}\label{tab:bench}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Measure & B & C \\
+\midrule
+Correct & 122/163 (75\%) & 152/163 (93\%) \\
+FP-removal & 51/74 (69\%; 58--78\%) & 68/74 (92\%; 83--96\%) \\
+TP-loss & 1/89 (1\%; 0--6\%) & 3/89 (3\%; 1--9\%) \\
+\texttt{unknown} & 29/163 (18\%) & 4/163 (2\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ3: Developer behavior, time and cost}
+Most displayed warnings disappeared before merge: 14 of 17 (82\%), with 7/8 in week~1 and 7/9 in week~2. Two warnings reported as false by PR authors and one ignored warning give an effective false-positive rate of 18\%. Complete Jenkins runs stayed within 14 minutes, and the cost per PR was not separable from the Claude subscription (Table~\ref{tab:behavior}).
+
+\begin{table}[t]
+\centering
+\caption{Observed warning handling and operation during the company pilot (17 shown warnings, 22 PRs). Ranges in parentheses are 95\% Wilson CIs.}\label{tab:behavior}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Measure & Value \\
+\midrule
+Disappeared before merge & 14/17 (82\%; 59--94\%) \\
+Reported as false by author & 2/17 \\
+Ignored & 1/17 \\
+Effective false positives & 3/17 (18\%; 6--41\%) \\
+Jenkins run time & 5--10 min, max 14 min \\
+Estimated tokens per PR & 10,000--20,000 \\
+Cost per PR & not separable \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussion}
+The pilot demonstrates operational integration into PR review, with low new-warning volume and pre-merge disappearance of most displayed warnings. All company warnings remained visible. The benchmark identifies different configuration strengths: C achieved higher accuracy and false-warning removal, whereas B achieved the higher trade-off ratio. The effective false-positive rate of 18\% has an interval that includes Google's 10\% threshold~\cite{sadowski2018google}. Prior deployments also report developer responses~\cite{distefano2019facebook,tantithamthavorn2026rovodev}, but differences in outcome definitions, systems and populations prevent direct numerical comparison. Table~\ref{tab:criteria} checks the pilot against the protocol's criteria for a worthwhile filter. Enabling collapsing by default at company~Z should await company labels and the cost measurements these criteria require.
+
+\begin{table}[t]
+\centering
+\caption{Protocol criteria for a worthwhile filter and the available evidence from the company pilot and the benchmark}\label{tab:criteria}
+\begin{tabular}{@{}L{0.42\columnwidth}L{0.50\columnwidth}@{}}
+\toprule
+Criterion & Evidence so far \\
+\midrule
+FP-removal $\geq$ 50\% & Benchmark: B 69\%, C 92\%; company: needs labels \\
+TP-loss $\leq$ 10\% & Benchmark: B 1\%, C 3\%; company: needs labels \\
+Added CI time, median $\leq$ 15 min & Not separated; complete runs $\leq$ 14 min \\
+Cost per PR within budget & Not separable from the subscription \\
+Effective false positives $<$ 10\% & 18\% (95\% CI 6--41\%) \\
+Disappearance above historical rate & No historical baseline \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Lessons from deployment.} Configuration-based onboarding through one central Jenkins job avoided per-repository setup. One summary comment per PR, updated in place, kept the bot within the normal review flow without blocking merges. Before wider rollout, the company needs the missing change records and rule names, a review of the permissions of each Jenkins step, a check of the conditions for using the ruleset, and a complete record of the configuration.
+
+\section{Threats to Validity}
+Company warnings lack independent labels and a historical baseline; pre-merge disappearance establishes neither verified correction nor a bot effect. We detail these and the remaining limitations below.
+
+\textbf{Construct.} Counts at company~Z were made by hand, three rule names are missing, and the changes were not fully inspected. Replies on PRs, including the two reports of false warnings, describe how developers handled warnings, not whether the warnings were technically correct. The benchmark contains only scanner-detected warnings, so it measures retention of scanner-detected defects, not coverage of all defects.
+
+\textbf{Internal.} All PRs were observed while the bot was active, so the study describes outcomes after the comment rather than causal effects; a warning may disappear because of unrelated changes. Added CI time, monetary cost per PR, developer assessments and the local--cloud model comparison remain unmeasured. LLM answers vary between calls, and run stability has not yet been measured.
+
+\textbf{External.} The pilot covers one company, three Java repositories and two weeks, and variant~C targets Java. BenchmarkJava uses synthetic test code and a different ruleset and context window from the company run, and the model may have seen these public test cases during training. Hosted models change over time, so later versions may behave differently.
+
+\textbf{Reliability.} With 17 warnings, confidence intervals are wide. Warnings from the same PR, and the 163 benchmark warnings from 147 test cases, may be dependent, so warning-level intervals and the paired test may overstate precision.
+
+\section{Conclusion}
+The deployment documents a working PR-review pipeline at company~Z. RQ1: 22 PRs introduced 17 warnings, averaging 0.77 per PR. RQ2: both variants retained all company warnings; on BenchmarkJava, C achieved higher accuracy and false-warning removal, while B achieved the higher trade-off ratio. RQ3: 14/17 displayed warnings disappeared before merge, and complete Jenkins runs took at most 14 minutes. The next evaluation should establish company reference labels and a historical baseline, verify the changes, measure added CI time and monetary cost, and run the CVE calibration.
+
+\section*{Acknowledgment}
+We thank company~Z for access to its repositories and CI.
+
+\bibliographystyle{IEEEtran}
+\bibliography{../references}
+
+\end{document}

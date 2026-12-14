@@ -189,7 +189,7 @@ RQ3 & Shown warnings and Jenkins runs at Z & Pre-merge disappearance, replies, r
 \end{tabular}
 \end{table}
 
-\textbf{Configuration.} The bot used Semgrep Community Edition 1.185.0 with the \texttt{p/default} ruleset (1,074 rules), pinned by a hash lock file. The LLM was Claude Sonnet 5.5 with prompt version~v1. Variant~B used ten lines of code on either side of the warning in the pilot and forty in the benchmark.
+\textbf{Configuration.} The bot used Semgrep Community Edition 1.185.0 with the \texttt{p/default} ruleset (1,074 rules), pinned by a hash lock file. The LLM was Claude Sonnet 5.5 with prompt version~v1, in both the pilot and the benchmark cross-check. Variant~B used ten lines of code on either side of the warning in the pilot and forty in the benchmark.
 
 \textbf{Benchmark cross-check.} To compare B and C against ground truth, we used OWASP BenchmarkJava 1.2 with a separate configuration frozen by the Git tag \texttt{eval-freeze-1}: Semgrep CE 1.185.0 with 3 custom and 29 registry rules. On 147 test cases, 163 warnings matched the weakness class of their test case and were scored against the answer key; 24 warnings of other classes were excluded. A warning counts as collapsed when the valid assessment is \texttt{likely\_false}; \texttt{unknown} answers count as not collapsed.
 

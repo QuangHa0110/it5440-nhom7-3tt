@@ -33,7 +33,7 @@ def _flow(result: dict[str, Any]) -> tuple[FlowStep, ...]:
             for loc in tf.get("locations", []) or []:
                 inner = loc.get("location", {})
                 phys = inner.get("physicalLocation", {})
-                uri = phys.get("artifactLocation", {}).get("uri")
+                uri = phys.get("artifactLocation", {}).get("uri", "").replace("\\", "/")
                 line = phys.get("region", {}).get("startLine")
                 if uri and line:
                     steps.append(FlowStep(uri, int(line), inner.get("message", {}).get("text", "")))
@@ -56,7 +56,7 @@ def parse_sarif(text: str, tool: str, local_rule_ids: tuple[str, ...] = ()) -> l
                 continue
             phys = locs[0].get("physicalLocation", {})
             region = phys.get("region", {})
-            uri = phys.get("artifactLocation", {}).get("uri", "")
+            uri = phys.get("artifactLocation", {}).get("uri", "").replace("\\", "/")
             start = int(region.get("startLine", 1))
             level = res.get("level") or rule.get("defaultConfiguration", {}).get("level", "warning")
             out.append(

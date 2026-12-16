@@ -64,25 +64,28 @@ def test_sheets_are_blind_and_shuffled(tmp_path: Path) -> None:
     )
     build_pool(s, "2026-11-05T00:00:00Z")
     paths = blind.export_sheets(s, "eval", ["a", "b"], tmp_path, seed=1)
-    text = "".join(p.read_text() for p in paths.values())
+    text = "".join(p.read_text(encoding="utf-8") for p in paths.values())
     assert "likely_" not in text and "verdict" not in text.lower()
-    rows = {k: [r["finding_id"] for r in csv.DictReader(p.open())] for k, p in paths.items()}
+    rows = {
+        k: [r["finding_id"] for r in csv.DictReader(p.open(encoding="utf-8"))]
+        for k, p in paths.items()
+    }
     assert sorted(rows["a"]) == sorted(rows["b"]) and rows["a"] != rows["b"]
     again = blind.export_sheets(s, "eval", ["a", "b"], tmp_path / "x", seed=1)
-    assert [r["finding_id"] for r in csv.DictReader(again["a"].open())] == rows["a"]
+    assert [r["finding_id"] for r in csv.DictReader(again["a"].open(encoding="utf-8"))] == rows["a"]
 
 
 def test_labeling_module_never_reads_model_output() -> None:
-    src = Path(blind.__file__).read_text().lower()
+    src = Path(blind.__file__).read_text(encoding="utf-8").lower()
     code = re.sub(r'""".*?"""', "", src, flags=re.S)
     assert "verdict" not in code and "list_verdicts" not in code
 
 
 def fill(path: Path, value: str, reason: str = "lý do") -> None:
-    rows = list(csv.DictReader(path.open()))
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
     for r in rows:
         r["label"], r["reason"] = value, reason
-    with path.open("w", newline="") as fh:
+    with path.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=blind.COLUMNS)
         w.writeheader()
         w.writerows(rows)
@@ -101,11 +104,11 @@ def test_import_validation(tmp_path: Path) -> None:
         blind.import_sheet(s, "a", p)
     fill(p, "undetermined", reason="")
     assert blind.import_sheet(s, "a", p) == 1
-    rows = list(csv.DictReader(p.open()))
+    rows = list(csv.DictReader(p.open(encoding="utf-8")))
     rows[0]["finding_id"] = "lạ"
     rows[0]["label"] = "true"
     rows[0]["reason"] = "x"
-    with p.open("w", newline="") as fh:
+    with p.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=blind.COLUMNS)
         w.writeheader()
         w.writerows(rows)
@@ -193,13 +196,13 @@ def test_audit_sample_size_and_strata(tmp_path: Path) -> None:
     s = audit_store()
     path = blind.export_audit_sheet(s, "eval", "ai-claude", "human-1", 50, tmp_path, seed=1)
     assert path.name == "labels-eval-human-1.csv"
-    rows = list(csv.DictReader(path.open()))
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
     assert len(rows) == 50 and len({r["finding_id"] for r in rows}) == 50
     claude = {lab.finding_id: lab.value for lab in s.list_labels()}
     strata = {(r["cwe"], claude[r["finding_id"]]) for r in rows}
     assert len(strata) == 9
     again = blind.export_audit_sheet(s, "eval", "ai-claude", "human-1", 50, tmp_path / "b", 1)
-    assert [r["finding_id"] for r in csv.DictReader(again.open())] == [
+    assert [r["finding_id"] for r in csv.DictReader(again.open(encoding="utf-8"))] == [
         r["finding_id"] for r in rows
     ]
 
@@ -207,9 +210,9 @@ def test_audit_sample_size_and_strata(tmp_path: Path) -> None:
 def test_audit_sheet_hides_primary_labels(tmp_path: Path) -> None:
     s = audit_store()
     path = blind.export_audit_sheet(s, "eval", "ai-claude", "human-1", 50, tmp_path, seed=1)
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert "lý do AI" not in text and "x:1" not in text
-    rows = list(csv.DictReader(path.open()))
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
     assert list(rows[0]) == blind.COLUMNS
     assert all(r["label"] == "" and r["reason"] == "" and r["code_ref"] == "" for r in rows)
 
@@ -225,7 +228,7 @@ def test_audit_sample_rejects_unlabeled_primary(tmp_path: Path) -> None:
 def test_single_labeler_export_only_when_requested(tmp_path: Path) -> None:
     s = audit_store(10)
     paths = blind.export_sheets(s, "eval", ["ai-claude"], tmp_path, seed=1, single=True)
-    assert len(list(csv.DictReader(paths["ai-claude"].open()))) == 10
+    assert len(list(csv.DictReader(paths["ai-claude"].open(encoding="utf-8")))) == 10
     with pytest.raises(blind.SheetError):
         blind.export_sheets(s, "eval", ["ai-claude"], tmp_path, seed=1)
 
@@ -236,7 +239,7 @@ def test_kappa_on_audit_overlap(tmp_path: Path) -> None:
     s = audit_store()
     path = blind.export_audit_sheet(s, "eval", "ai-claude", "human-1", 50, tmp_path, seed=1)
     claude = {lab.finding_id: lab.value for lab in s.list_labels()}
-    audited = [r["finding_id"] for r in csv.DictReader(path.open())]
+    audited = [r["finding_id"] for r in csv.DictReader(path.open(encoding="utf-8"))]
     for k, fid in enumerate(audited):  # 45 ca đồng ý, 5 ca bất đồng
         v = claude[fid] if k >= 5 else HumanLabel.FALSE
         if k < 5 and claude[fid] is HumanLabel.FALSE:

@@ -13,11 +13,11 @@ T, F = VerdictLabel.LIKELY_TRUE, VerdictLabel.LIKELY_FALSE
 
 
 def fill(path: Path, truth: dict[str, str]) -> None:
-    rows = list(csv.DictReader(path.open()))
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
     for r in rows:
         r["label"] = truth[r["finding_id"]]
         r["reason"] = "lý do"
-    with path.open("w", newline="") as fh:
+    with path.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
@@ -28,7 +28,7 @@ def test_full_flow_with_freeze_gate(
 ) -> None:
     monkeypatch.chdir(tmp_path)
     (tmp_path / "configs/semgrep").mkdir(parents=True)
-    (tmp_path / "configs/semgrep/r.yml").write_text("rules: []")
+    (tmp_path / "configs/semgrep/r.yml").write_text("rules: []", encoding="utf-8")
     monkeypatch.setenv("PR_TRIAGE_LLM_MODEL", "m")
     monkeypatch.setenv("PUBLIC_REPO_BLOCKLIST", str(tmp_path / "none.txt"))
     db = tmp_path / "s.sqlite"
@@ -69,7 +69,7 @@ def test_full_flow_with_freeze_gate(
     assert run("freeze") == 0
     assert run("metrics", "--split", "eval", "--markdown", "--rounds", "20") == 0
     assert "| B |" in capsys.readouterr().out
-    (tmp_path / "configs/semgrep/r.yml").write_text("rules: [changed]")
+    (tmp_path / "configs/semgrep/r.yml").write_text("rules: [changed]", encoding="utf-8")
     assert run("metrics", "--split", "eval") == 3
     assert "lệch manifest" in capsys.readouterr().err
     assert run("metrics", "--split", "dev", "--rounds", "20") == 0
@@ -77,7 +77,7 @@ def test_full_flow_with_freeze_gate(
     out = tmp_path / "summary.json"
     capsys.readouterr()
     assert run("export", "--split", "eval", "--out", str(out), "--k", "5") == 0
-    text = out.read_text()
+    text = out.read_text(encoding="utf-8")
     assert "src/" not in text and "f01" not in text
 
 
@@ -102,7 +102,7 @@ def test_cli_single_labeler_then_audit_sample(
                      "--primary", "ai-claude", "--auditor", "human-1", "--n", "5",
                      "--seed", "1", "--out", str(out)]) == 0  # fmt: skip
     got = json.loads(capsys.readouterr().out)
-    rows = list(csv.DictReader(Path(got["sheet"]).open()))
+    rows = list(csv.DictReader(Path(got["sheet"]).open(encoding="utf-8")))
     assert len(rows) == 5 and all(r["label"] == "" for r in rows)
 
 
@@ -114,9 +114,11 @@ def test_freeze_covers_run_config_and_external_rules(
     (tmp_path / "configs/eval").mkdir(parents=True)
     ext = tmp_path / "outside" / "registry.yml"
     ext.parent.mkdir()
-    ext.write_text("rules: [a]")
+    ext.write_text("rules: [a]", encoding="utf-8")
     run_yml = tmp_path / "configs/eval/run.yml"
-    run_yml.write_text(f"snippet_radius: 40\ndisplay: C\nexternal_rules:\n  - {ext}\n")
+    run_yml.write_text(
+        f"snippet_radius: 40\ndisplay: C\nexternal_rules:\n  - {ext}\n", encoding="utf-8"
+    )
     monkeypatch.setenv("PR_TRIAGE_LLM_MODEL", "m")
     db = tmp_path / "s.sqlite"
     SqlStore(db).close()
@@ -125,15 +127,15 @@ def test_freeze_covers_run_config_and_external_rules(
         return cli.main(["eval", "--db", str(db), *argv])
 
     assert run("freeze") == 0
-    manifest = json.loads((tmp_path / "configs/eval/manifest.json").read_text())
+    manifest = json.loads((tmp_path / "configs/eval/manifest.json").read_text(encoding="utf-8"))
     assert "configs/eval/run.yml" in manifest["files"]
     assert str(ext) in manifest["extra"]["external_rules"]
     assert run("metrics", "--split", "eval", "--rounds", "5") == 0
     capsys.readouterr()
     if change == "run_config":
-        run_yml.write_text(run_yml.read_text().replace("40", "10"))
+        run_yml.write_text(run_yml.read_text(encoding="utf-8").replace("40", "10"))
     else:
-        ext.write_text("rules: [b]")
+        ext.write_text("rules: [b]", encoding="utf-8")
     assert run("metrics", "--split", "eval") == 3
     assert "lệch manifest" in capsys.readouterr().err
 
@@ -143,7 +145,9 @@ def test_freeze_rejects_missing_external_rules(
 ) -> None:
     monkeypatch.chdir(tmp_path)
     (tmp_path / "configs/eval").mkdir(parents=True)
-    (tmp_path / "configs/eval/run.yml").write_text("external_rules:\n  - /khong/ton/tai.yml\n")
+    (tmp_path / "configs/eval/run.yml").write_text(
+        "external_rules:\n  - /khong/ton/tai.yml\n", encoding="utf-8"
+    )
     db = tmp_path / "s.sqlite"
     SqlStore(db).close()
     assert cli.main(["eval", "--db", str(db), "freeze"]) == 3

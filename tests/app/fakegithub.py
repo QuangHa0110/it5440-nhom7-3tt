@@ -80,11 +80,11 @@ def make_remote(tmp: Path, repo: str = "o/r", extra_commit: bool = False) -> Rem
     merge_base = git(work, "rev-parse", "HEAD")
     git(work, "switch", "-qc", "feature")
     c = work / "src/app/OrderController.java"
-    c.write_text(c.read_text().rstrip().rstrip("}") + NEW_CODE)
+    c.write_text(c.read_text(encoding="utf-8").rstrip().rstrip("}") + NEW_CODE, encoding="utf-8")
     git(work, "commit", "-qam", "thêm tìm kiếm")
     head = git(work, "rev-parse", "HEAD")
     git(work, "switch", "-q", "main")
-    (work / "NOTES.md").write_text("tiến triển ở nhánh đích")
+    (work / "NOTES.md").write_text("tiến triển ở nhánh đích", encoding="utf-8")
     git(work, "add", "-A")
     git(work, "commit", "-qm", "main tiến lên")
     base = git(work, "rev-parse", "HEAD")

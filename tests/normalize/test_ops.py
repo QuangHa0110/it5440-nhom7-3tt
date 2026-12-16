@@ -47,9 +47,10 @@ def test_new_findings_stable_when_lines_added_above(tmp_path: Path) -> None:
     repo = make_repo(tmp_path / "r")
     dao = repo / "src/app/OrderDao.java"
     base_sha = git(repo, "rev-parse", "HEAD")
-    original = dao.read_text()
+    original = dao.read_text(encoding="utf-8")
     dao.write_text(
-        original.replace("public class OrderDao {", "public class OrderDao {\n    // một dòng\n\n")
+        original.replace("public class OrderDao {", "public class OrderDao {\n    // một dòng\n\n"),
+        encoding="utf-8",
     )
     git(repo, "commit", "-qam", "thêm dòng phía trên")
     assert base_sha != git(repo, "rev-parse", "HEAD")

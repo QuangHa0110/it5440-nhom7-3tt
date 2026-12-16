@@ -66,7 +66,7 @@ def test_undetermined_excluded_from_rates() -> None:
 
 def test_freeze_blocks_changes(tmp_path: Path) -> None:
     (tmp_path / "prompts").mkdir()
-    (tmp_path / "prompts/a.txt").write_text("v1")
+    (tmp_path / "prompts/a.txt").write_text("v1", encoding="utf-8")
     roots = [tmp_path / "prompts"]
     m = compute_manifest(roots, {"model": "m1", "prompt_version": "v1"}, base=tmp_path)
     path = tmp_path / "manifest.json"
@@ -74,12 +74,12 @@ def test_freeze_blocks_changes(tmp_path: Path) -> None:
     check_manifest(
         path, compute_manifest(roots, {"model": "m1", "prompt_version": "v1"}, base=tmp_path)
     )
-    (tmp_path / "prompts/a.txt").write_text("v2")
+    (tmp_path / "prompts/a.txt").write_text("v2", encoding="utf-8")
     with pytest.raises(FreezeMismatch, match="prompts/a.txt"):
         check_manifest(
             path, compute_manifest(roots, {"model": "m1", "prompt_version": "v1"}, base=tmp_path)
         )
-    (tmp_path / "prompts/a.txt").write_text("v1")
+    (tmp_path / "prompts/a.txt").write_text("v1", encoding="utf-8")
     with pytest.raises(FreezeMismatch, match="mô hình"):
         check_manifest(
             path, compute_manifest(roots, {"model": "m2", "prompt_version": "v1"}, base=tmp_path)

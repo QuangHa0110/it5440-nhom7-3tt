@@ -2,7 +2,7 @@
 \label{ch:ket-qua}
 % Nguồn: slide báo cáo lần 3 và hồ sơ đối chứng D2 trong kho nộp bài.
 
-Nhóm dùng đợt thử Jenkins trong hai tuần tại \congtyZ{} để mô tả cảnh báo và phản hồi trên PR. Với RQ2, nhóm đối chiếu thêm các cặp nhận định từ đợt quét 10~kho mã ngày 13/12/2026 và chấm độ đúng trên OWASP BenchmarkJava. Mỗi phép đo có tập cảnh báo và mẫu số riêng.
+Nhóm dùng đợt thử Jenkins trong hai tuần tại \congtyZ{} để mô tả cảnh báo và phản hồi trên PR. Với RQ2, nhóm đối chiếu thêm các cặp nhận định từ đợt quét 10~kho mã ngày 13/12/2026 và đợt quét 41~dự án bổ sung ngày 14/12/2026, đối chiếu nhận định của B và C với nhãn do người gán trên 200~cảnh báo của hai đợt, đồng thời chấm độ đúng trên OWASP BenchmarkJava và trên kho mã nguồn mở. Mỗi phép đo có tập cảnh báo và mẫu số riêng.
 
 \section{RQ1: Hiện trạng cảnh báo}
 \label{sec:kq-rq1}
@@ -88,7 +88,7 @@ Tổng & 30 & 9 & 60 & 99 \\
 
 \paragraph{Mức nhất trí.} Hai cách trùng nhãn ở 72/99 cảnh báo (72,7\%), với hệ số kappa của Cohen bằng 0,494. Trong 72~cặp trùng nhãn, có 46~cặp cùng “chưa rõ”, nhiều hơn tổng số cặp cùng giữ và cùng loại (26). Trong 27~cặp khác nhãn, có 13~cặp từ “giữ” sang “chưa rõ”, 12~cặp theo chiều ngược lại và 1~cặp từ “loại” sang “chưa rõ”. Như vậy, 26/27 bất đồng liên quan đến nhãn “chưa rõ”.
 
-\paragraph{Tỉ lệ gán nhãn.} Có 14~cảnh báo chỉ B đề xuất giữ và 12~cảnh báo chỉ C đề xuất giữ (McNemar chính xác hai phía, $p = 0{,}845$). Với nhãn “loại”, mỗi chiều có một cảnh báo ($p = 1$). Các phép kiểm này xét tỉ lệ gán từng nhãn. Kết quả chưa xác lập tính tương đương giữa B và C. Khi chưa có nhãn chuẩn, nhóm chưa thể xác định cách nào loại được nhiều cảnh báo sai hơn.
+\paragraph{Tỉ lệ gán nhãn.} Có 14~cảnh báo chỉ B đề xuất giữ và 12~cảnh báo chỉ C đề xuất giữ (McNemar chính xác hai phía, $p = 0{,}845$). Với nhãn “loại”, mỗi chiều có một cảnh báo ($p = 1$). Các phép kiểm này xét tỉ lệ gán từng nhãn. Kết quả chưa xác lập tính tương đương giữa B và C. Câu hỏi cách nào loại được nhiều cảnh báo sai hơn cần nhãn do người gán và được trả lời ở Mục~\ref{sec:kq-nhan-nguoi}.
 
 \paragraph{Ngữ cảnh của C.} Trong 23~trường hợp lấy được hàm chứa cảnh báo trước khi hết thời gian, B và C chỉ khác nhãn một lần (Bảng~\ref{tab:ngu-canh-c}). Việc lấy được hàm chưa đủ để xác nhận bộ trích đã lần theo toàn bộ đường đi của dữ liệu. Khi ngữ cảnh bị cắt do hết thời gian, hai cách khác nhãn ở 11/25 trường hợp.
 
@@ -110,19 +110,59 @@ Tổng & 99 & 27 & 27,3\% \\
 \end{tabularx}
 \end{table}
 
-Theo ghi nhận của nhóm thực nghiệm, 20/25 trường hợp hết thời gian liên quan đến JWT ghi trực tiếp trong mã. Nhận xét này cần được kiểm tra bằng nhật ký trích xuất. Sự tập trung của một loại cảnh báo trong một nhóm có thể ảnh hưởng đến chênh lệch giữa các hàng của Bảng~\ref{tab:ngu-canh-c}.
+Nhóm ghi nhận 20/25 trường hợp hết thời gian liên quan đến JWT ghi trực tiếp trong mã. Nhận xét này chưa được đối chiếu với nhật ký trích xuất. Sự tập trung của một loại cảnh báo trong một nhóm có thể ảnh hưởng đến chênh lệch giữa các hàng của Bảng~\ref{tab:ngu-canh-c}.
 
-Trong 23~trường hợp dùng cửa sổ dự phòng, 7~cặp khác nhãn. Bán kính thực tế của B trong đợt này chưa được xác nhận. Giá trị mặc định ở Mục~\ref{sec:ba-cach} chưa đủ để kết luận B và C nhận cùng đoạn mã. Vì mỗi cách chỉ chạy một lần, nhóm chưa thể quy các bất đồng này cho sự dao động của mô hình.
+Trong 23~trường hợp dùng cửa sổ dự phòng, 7~cặp khác nhãn. Bán kính thực tế của B trong đợt này chưa được xác nhận. Giá trị mặc định ở Mục~\ref{sec:ba-cach} chưa đủ để kết luận B và C nhận cùng đoạn mã. Vì mỗi cách chỉ chạy một lần, nhóm chưa thể tách phần bất đồng do sự dao động của mô hình. Phép đo độ ổn định trên mã nguồn mở (Mục~\ref{sec:kq-oss}) cho thấy dao động này không nhỏ ở một mô hình khác (DeepSeek); mức dao động của Claude chưa được đo.
 
 \paragraph{Phân bố bất đồng.} Nhóm thông tin bí mật ghi trực tiếp trong mã có 17/38 cặp khác nhãn. Nhóm mật mã và TLS có 8/28 cặp khác nhãn. Hai nhóm này chiếm 25/27 bất đồng. Riêng kho R03 đóng góp 12/27 bất đồng. Phụ lục~\ref{app:muoi-kho} trình bày số đếm theo từng nhóm và từng kho.
 
+\subsection{Đối chiếu với nhãn do người gán}
+\label{sec:kq-nhan-nguoi}
+% SỐ LIỆU CỦA Z: Z đã duyệt các số liệu tổng hợp này (CLAUDE.md, proposal mục 10).
+Nhóm đối chiếu nhận định của B và C với nhãn do người gán trên hai tập cảnh báo. Tập thứ nhất gồm toàn bộ 99~cảnh báo của đợt 13/12. Tập thứ hai lấy từ đợt quét 41~dự án bổ sung ngày 14/12/2026 (T01--T44, bỏ ba dự án trùng R01--R03, còn 41~dự án, trong đó năm dự án chỉ có tài liệu): Semgrep với bộ luật \texttt{p/default} đã khóa báo 262~cảnh báo sau gộp trùng ở 30~dự án, B và C chạy một lần trên từng cảnh báo như ở đợt 13/12. Nhóm lấy mẫu phân tầng theo (luật, B có khác C hay không) được 101~cảnh báo từ 26~dự án, mỗi dự án tối đa 12~cảnh báo, và gán trọng số bằng số cảnh báo mà mỗi ca đại diện trong tầng của nó. Mẫu này cố ý lấy nhiều cảnh báo B khác C hơn tỉ lệ thật (29/101 so với 49/262) để B và C có đủ cặp bất đồng, nên các tỉ lệ thô trên mẫu không dùng làm ước lượng cho toàn đợt.
+
+Hai người gán nhãn độc lập theo Phụ lục~\ref{app:nhan}, không xem nhãn của B và C. Tờ phiếu chỉ ghi mã ca, luật, CWE và mức độ. Hệ số kappa của Cohen giữa hai người là 0,90 ở đợt 13/12 (94/99 ca trùng nhãn) và 0,88 ở đợt 14/12 (95/101 ca), đều vượt ngưỡng 0,6 đặt trước. Nhóm phân xử các ca bất đồng (5 và 6 ca) bằng cách đọc lại mã, và không ca nào cuối cùng được gán Không xác định. Kết quả cuối có 60~Thật và 39~Sai ở đợt 13/12, 47~Thật và 54~Sai ở đợt 14/12. Nhóm chưa kiểm tra độc lập mức đọc mã của từng người.
+
+Bảng~\ref{tab:nhan-nguoi} cho kết quả theo từng đợt và ước lượng gộp cho 361~cảnh báo của hai đợt, trong đó đợt 14/12 được gán lại trọng số để về đúng cơ cấu tập 262~cảnh báo. Khoảng tin cậy của ước lượng gộp là bootstrap 95\% theo cụm kho (2\,000 lần lấy mẫu lại), vì cảnh báo cùng kho không độc lập.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Nhận định của B và C so với nhãn người}
+\label{tab:nhan-nguoi}
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+\textbf{Chỉ số, cách} & \textbf{Đợt 13/12 (99 ca)} & \textbf{Đợt 14/12 (101 ca, thô)} & \textbf{Gộp 361 ca (trọng số, KTC 95\%)} \\
+\midrule
+Cảnh báo sai bị thu gọn, B & 9/39 (23,1\%) & 28/54 (51,9\%) & 42,1\% (21,1--64,9) \\
+Cảnh báo sai bị thu gọn, C & 8/39 (20,5\%) & 19/54 (35,2\%) & 33,2\% (14,2--54,6) \\
+Cảnh báo thật bị thu gọn nhầm, B & 0/60 (0\%) & 1/47 (2,1\%) & 1,0\% (0--3,4) \\
+Cảnh báo thật bị thu gọn nhầm, C & 1/60 (1,7\%) & 0/47 (0\%) & 0,5\% (0--1,9) \\
+Cảnh báo thật trong số còn hiển thị, A & 60/99 (60,6\%) & 47/101 (46,5\%) & 53,0\% (40,5--66,1) \\
+Cảnh báo thật trong số còn hiển thị, B & 60/90 (66,7\%) & 46/72 (63,9\%) & 65,9\% (49,4--80,5) \\
+Cảnh báo thật trong số còn hiển thị, C & 59/90 (65,6\%) & 47/82 (57,3\%) & 62,7\% (46,3--76,3) \\
+Nhận định chưa rõ, B & 58/99 (58,6\%) & 26/101 (25,7\%) & 44,0\% (29,6--55,8) \\
+Nhận định chưa rõ, C & 60/99 (60,6\%) & 45/101 (44,6\%) & 54,6\% (44,9--63,3) \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+Tỉ lệ cảnh báo sai nền của tập gộp là 47,0\% (33,9--59,5). Cột giữa là tỉ lệ thô trên mẫu phân tầng; cột cuối là ước lượng cho toàn bộ 361~cảnh báo.
+\end{table}
+
+\paragraph{Mức loại cảnh báo sai.} Ước lượng gộp cho thấy B loại được 42,1\% và C loại được 33,2\% cảnh báo sai. Cả hai khoảng tin cậy đều rộng và chứa mốc 50\% của tiêu chí ở Mục~\ref{sec:tieu-chi}, nên nhóm chưa thể nói bộ lọc nào đạt hay không đạt mốc này một cách chắc chắn. Trên từng đợt, kết quả khác nhau rõ: ở đợt 13/12 cả hai cách chỉ loại khoảng một phần năm cảnh báo sai, còn ở đợt 14/12 B loại được 51,9\% (khoảng Wilson 38,9--64,6) trên mẫu thô. Nhóm chưa giải thích được chênh lệch này; thành phần luật khác nhau giữa hai đợt là một nguyên nhân khả dĩ, vì 22/99 cảnh báo ở đợt 13/12 thuộc một nhóm luật (JWT ghi trong mã) và tập trung ở một kho (R03). Các ca này cùng nguồn nên không độc lập, và đây là nhóm mà B trả “chưa rõ” ở 15 ca, C ở 12 ca.
+
+\paragraph{Mức loại nhầm.} Cả hai cách hầu như không thu gọn nhầm cảnh báo thật: 1,0\% (0--3,4) với B và 0,5\% (0--1,9) với C trong ước lượng gộp, đều thấp hơn mốc 10\%. Mỗi cách chỉ loại nhầm 1 trong 107 ca Thật, nên khoảng bootstrap này có thể quá hẹp; khoảng Wilson trên số đếm thô 1/107 là 0,2--5,1\% (chưa tính cụm kho và trọng số), vẫn dưới mốc 10\%. Đây là phần ổn định nhất của kết quả, nhưng cần đọc cùng tỉ lệ loại cảnh báo sai thấp: bộ lọc an toàn vì ít khi loại.
+
+\paragraph{So sánh B với C.} Hiệu tỉ lệ quyết định đúng giữa B và C là $+3{,}9$ điểm phần trăm (khoảng bootstrap 1,2 đến 7,1) nghiêng về B. Quyết định đúng ở đây là loại cảnh báo sai hoặc không loại cảnh báo thật. Trên đợt 13/12, chỉ B đúng ở 2~ca và chỉ C đúng ở 0~ca ($p = 0{,}5$). Kết quả này khác với BenchmarkJava, nơi C vượt B, và cũng khác với mã nguồn mở (nhãn AI), nơi hai cách tương đương. Một phần ưu thế của B đến từ việc C trả “chưa rõ” nhiều hơn (54,6\% so với 44,0\%), nhóm chưa tách được phần này khỏi lỗi trích ngữ cảnh. Nhóm không dùng kiểm định McNemar thô trên mẫu đợt 14/12 (chỉ B đúng ở 10~ca, chỉ C đúng ở 2~ca) vì mẫu lấy dư ca bất đồng.
+
+\paragraph{Nhãn “chưa rõ”.} Ở đợt 13/12, 35/58 cảnh báo B gán “chưa rõ” và 36/60 cảnh báo C gán “chưa rõ” là cảnh báo thật, tức khoảng 60\%, bằng tỉ lệ cảnh báo thật nền (60,6\%). Nhãn này chưa giúp người rà soát phân biệt cảnh báo thật với cảnh báo sai ở đợt đó. Ở đợt 14/12 tỉ lệ này là 16/26 với B và 28/45 với C (khoảng 62\%), cao hơn mức nền thô 46,5\%. Nhóm bí mật ghi trong mã bị che giá trị trước khi gửi, nên phần lớn nhãn “chưa rõ” ở nhóm này là hệ quả của việc che.
+
 \subsection{Đối chứng trên BenchmarkJava}
 \label{sec:kq-d2}
-Theo \href{https://github.com/QuangHa0110/it5440-nhom7-3tt/blob/2c5104d660de9b130c0ec1d713e3e044e6bc797c/docs/test-records/2026-11-18/results/03-ket-qua-danh-gia-oss.md}{hồ sơ ngày 18/11}, đối chứng dùng cấu hình \texttt{eval-freeze-1}, Semgrep CE~1.185.0, 3~luật tự viết, 29~luật registry, mô hình \texttt{deepseek-v4.1-flash-1017} và cửa sổ $\pm 40$ dòng cho B. Trên 147~ca kiểm thử, 163~cảnh báo khớp loại điểm yếu của ca và được chấm theo đáp án. Nhóm loại 24~cảnh báo khác loại điểm yếu.
+Theo hồ sơ ngày 18/11, đối chứng dùng cấu hình \texttt{eval-freeze-1}, Semgrep CE~1.185.0, 3~luật tự viết, 29~luật registry, mô hình \texttt{deepseek-v4.1-flash-1017} và cửa sổ $\pm 40$ dòng cho B. Trên 147~ca kiểm thử, 163~cảnh báo khớp loại điểm yếu của ca và được chấm theo đáp án. Nhóm loại 24~cảnh báo khác loại điểm yếu. Ở lượt đầu, 287~nhận định thành \texttt{unknown} do hết trần token; nhóm đã chạy lại phần bị ảnh hưởng.
 
 Trên 163~cảnh báo, C phân loại đúng nhiều ca hơn B. Trong các cặp bất đồng về độ đúng, chỉ B đúng ở 8~ca và chỉ C đúng ở 38~ca (McNemar chính xác hai phía, $p \approx 9{,}25 \times 10^{-6}$). C thu gọn nhiều cảnh báo sai hơn và cũng thu gọn nhầm nhiều cảnh báo thật hơn về số đếm. Các tỉ lệ \texttt{unknown} trong Bảng~\ref{tab:ket-qua-d2} mô tả đầu ra chưa đủ thông tin.
 
-Bộ mã kiểm thử được thiết kế có đáp án và dùng mô hình khác đợt chạy tại Z, nên kết quả mô tả hiệu quả trong phạm vi đối chứng. Trong đánh giá riêng trên các kho mã nguồn mở, nhãn tham chiếu do AI gán. Mỗi cách thu gọn 73/99 cảnh báo được AI xếp vào nhóm cảnh báo sai. Đây là tập dữ liệu khác với 99~cảnh báo chưa có nhãn chuẩn ở Mục~\ref{sec:kq-muoi-kho}.
+Bộ mã kiểm thử được thiết kế có đáp án và dùng mô hình khác đợt chạy tại Z, nên kết quả mô tả hiệu quả trong phạm vi đối chứng.
 
 \begin{table}[htbp]
 \centering\small
@@ -144,10 +184,35 @@ Hai tỉ lệ thu gọn kèm khoảng tin cậy Wilson 95\%.
 
 B và C lần lượt tiết kiệm khoảng 51 và 23 lượt đọc trên mỗi cảnh báo thật bị thu gọn nhầm theo công thức ở Mục~\ref{sec:so-do}.
 
+\subsection{Đánh giá trên kho mã nguồn mở}
+\label{sec:kq-oss}
+Trên 121~cảnh báo của ba kho đánh giá (Mục~\ref{sec:pp-oss}), nhãn do AI gán gồm 13~Thật, 99~Sai và 9~Không xác định. Nhãn AI là ngoại lệ so với nguyên tắc nhãn đáp án do người gán (Mục~\ref{sec:triet-ly}), nên kết quả ở mục này chỉ để tham khảo và không dùng làm căn cứ kết luận về giả thuyết. Ưu thế của C trên BenchmarkJava không lặp lại: hai cách cho kết quả gần như nhau (Bảng~\ref{tab:ket-qua-oss}). Trong các cặp bất đồng về độ đúng, chỉ B đúng ở 9~ca và chỉ C đúng ở 10~ca (McNemar chính xác hai phía, $p = 1{,}0$). Tập 99~cảnh báo Sai này khác với 99~cảnh báo của đợt 13/12 ở Mục~\ref{sec:kq-muoi-kho}, vốn được người gán nhãn ở Mục~\ref{sec:kq-nhan-nguoi}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kết quả trên kho mã nguồn mở với nhãn do AI gán}
+\label{tab:ket-qua-oss}
+\begin{tabularx}{\textwidth}{@{}Xll@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Cách B} & \textbf{Cách C} \\
+\midrule
+Phân loại đúng & 81/112 (72\%) & 82/112 (73\%) \\
+Cảnh báo sai bị thu gọn & 73/99 (74\%, 64--81\%) & 73/99 (74\%, 64--81\%) \\
+Cảnh báo thật bị thu gọn nhầm & 0/13 (0\%, 0--23\%) & 0/13 (0\%, 0--23\%) \\
+Nhận định \texttt{unknown} & 25/112 (22\%) & 18/112 (16\%) \\
+Nhận định không hợp lệ & 2/112 (2\%) & 11/112 (10\%) \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+Hai tỉ lệ thu gọn kèm khoảng tin cậy Wilson 95\%.
+\end{table}
+
+\paragraph{Độ ổn định.} Nhóm chạy ba lần độc lập, không dùng bộ nhớ đệm, trên 90~cảnh báo thuộc ba mốc đầu của tập này. B đổi nhãn ở 11/90 cảnh báo (12\%), C đổi nhãn ở 20/90 cảnh báo (22\%), chủ yếu giữa \texttt{unknown} và một nhãn chắc chắn. Số đo này thuộc mô hình \texttt{deepseek-v4.1-flash-1017}; độ ổn định của mô hình dùng tại \congtyZ{} chưa được đo.
+
 \section{RQ3: Hành vi lập trình viên và chi phí}
 \label{sec:kq-rq3}
 
-Trong 17~cảnh báo đã hiển thị trên PR của đợt thử Jenkins, nhóm ghi nhận 14~cảnh báo được sửa trước khi hợp nhất, gồm 7/8 ở tuần~1 và 7/9 ở tuần~2. Các cảnh báo này biến mất khi quét lại. Nhóm chưa đối chiếu đầy đủ từng bản ghi thay đổi để xác định bản chất của phần mã được sửa. Tỉ lệ ghi nhận sửa là 82\%, với khoảng tin cậy Wilson 95\% từ 59\% đến 94\%. Không có mốc trên PR lịch sử để ước tính bao nhiêu cảnh báo có thể biến mất khi chưa có bot.
+Trong 17~cảnh báo đã hiển thị trên PR của đợt thử Jenkins, nhóm ghi nhận 14~cảnh báo biến mất trước khi hợp nhất, gồm 7/8 ở tuần~1 và 7/9 ở tuần~2. Biến mất nghĩa là lần quét lại không còn báo cảnh báo đó. Nhóm chưa đối chiếu đầy đủ từng bản ghi thay đổi, nên chưa thể khẳng định lỗi đã được sửa đúng. Tỉ lệ biến mất là 82\%, với khoảng tin cậy Wilson 95\% từ 59\% đến 94\%. Không có mốc trên PR lịch sử để ước tính bao nhiêu cảnh báo có thể biến mất khi chưa có bot.
 
 \begin{table}[htbp]
 \centering\small
@@ -157,7 +222,7 @@ Trong 17~cảnh báo đã hiển thị trên PR của đợt thử Jenkins, nhó
 \toprule
 \textbf{Chỉ số} & \textbf{Giá trị ghi nhận} \\
 \midrule
-Ghi nhận sửa trước khi hợp nhất & 14/17 (82\%, khoảng tin cậy 59--94\%) \\
+Biến mất trước khi hợp nhất & 14/17 (82\%, khoảng tin cậy 59--94\%) \\
 Tác giả PR phản hồi là báo nhầm & 2/17 \\
 Bị bỏ qua & 1/17 \\
 Báo sai hiệu dụng & 3/17 (18\%, khoảng tin cậy 6--41\%) \\
@@ -173,7 +238,7 @@ Hai phản hồi báo nhầm là ý kiến của tác giả PR. Nhóm chưa có 
 \section{RQ4: Hiệu chuẩn bằng CVE}
 \label{sec:kq-rq4}
 
-Phép kiểm tra trên 30 cặp phiên bản lỗi và đã vá vẫn thuộc phần mở rộng trong đề cương. Báo cáo này chưa có kết quả theo cặp CVE hoặc đối chiếu thứ hạng với mã công ty. Đối chứng D2 ở trên dùng các ca kiểm thử có đáp án của BenchmarkJava.
+Phép kiểm tra trên 30 cặp phiên bản lỗi và đã vá vẫn thuộc phần mở rộng trong đề cương. Báo cáo này chưa có kết quả theo cặp CVE hoặc đối chiếu thứ hạng với mã công ty. Phép đối chứng ở trên dùng các ca kiểm thử có đáp án của BenchmarkJava.
 
 \section{Thảo luận}
 \label{sec:thao-luan}
@@ -182,16 +247,18 @@ Số liệu hai tuần cho thấy bot đã đưa cảnh báo vào quy trình rà
 
 Hai danh sách đề xuất loại trong đợt quét 10~kho mã khác nhau ở hai cảnh báo. Nếu người rà soát chỉ đọc các cảnh báo được giữ hoặc chưa rõ, mỗi cách đều để lại 90/99 cảnh báo cần xem. Khối lượng tính theo số cảnh báo giống nhau, nhưng một cảnh báo B đề xuất giữ có thể không được xem xét nếu dùng C. Muốn ước tính rủi ro bỏ sót, nhóm cần kiểm tra cả hai trường hợp khác nhau lẫn tám cảnh báo mà hai cách cùng đề xuất loại.
 
-Ở BenchmarkJava, C thu gọn nhiều cảnh báo sai hơn B và có số ca thu gọn nhầm cảnh báo thật lớn hơn. Với 17 cảnh báo trong đợt thử Jenkins, hai cách đều giữ cảnh báo mở. Số nhận định chưa rõ hoặc lỗi trong bảng tổng hợp chênh nhau một ca. Việc thiếu nhãn độc lập khiến các ngưỡng về độ đúng chưa đánh giá được tại Z. Thời gian lượt Jenkins quan sát được có mức cao nhất 14 phút, còn chi phí theo PR và thời gian tăng thêm chưa được tách. Bằng chứng hiện tại chưa đủ để khuyến nghị mở rộng bộ lọc theo các tiêu chí ở Mục~\ref{sec:tieu-chi}.
+Ở BenchmarkJava, C thu gọn nhiều cảnh báo sai hơn B và có số ca thu gọn nhầm cảnh báo thật lớn hơn. Trên mã nguồn mở, nhóm chưa phát hiện khác biệt giữa hai cách, nên chưa thể coi ưu thế của C trên bộ kiểm thử là đúng với mã sản phẩm. Với 17 cảnh báo trong đợt thử Jenkins, hai cách đều giữ cảnh báo mở. Số nhận định chưa rõ hoặc lỗi trong bảng tổng hợp chênh nhau một ca. Với nhãn do người gán trên 200 cảnh báo, B loại ước tính 42,1\% cảnh báo sai và C 33,2\% (khoảng tin cậy rộng, chứa mốc 50\%), còn tỉ lệ loại nhầm cảnh báo thật chỉ khoảng 1\%. Hai ngưỡng ở Mục~\ref{sec:tieu-chi} do đó chưa đánh giá được dứt khoát tại Z: ngưỡng loại nhầm đạt, ngưỡng loại cảnh báo sai chưa chắc đạt. Thời gian lượt Jenkins quan sát được có mức cao nhất 14 phút, còn chi phí theo PR và thời gian tăng thêm chưa được tách. Bằng chứng hiện tại chưa đủ để khuyến nghị mở rộng bộ lọc theo các tiêu chí ở Mục~\ref{sec:tieu-chi}.
 
 \section{Nguy cơ với độ tin cậy}
 \label{sec:nguy-co}
-\paragraph{Đo lường.} Số liệu đợt thử Jenkins được đếm tay. Ba tên luật còn thiếu và bản ghi sửa chưa được đối chiếu đầy đủ. Phản hồi trên PR cho biết cách lập trình viên xử lý cảnh báo. Độ đúng kỹ thuật cần được xác định bằng nhãn độc lập.
+\paragraph{Đo lường.} Số liệu đợt thử Jenkins được đếm tay. Ba tên luật còn thiếu và bản ghi sửa chưa được đối chiếu đầy đủ. Phản hồi trên PR cho biết cách lập trình viên xử lý cảnh báo. Trên cảnh báo của PR, độ đúng kỹ thuật chưa được xác định vì chưa có nhãn; nhãn do người gán chỉ có cho hai đợt quét kho mã (Mục~\ref{sec:kq-nhan-nguoi}).
 
 \paragraph{Lựa chọn mẫu và khả năng tái lập.} Tập ngày 13/12 chỉ gồm tệp đã có cảnh báo. Từ mẫu này, nhóm chưa thể suy ra mật độ cảnh báo trên PR thực tế, tỉ lệ sửa, quyết định hợp nhất hay thời gian tiết kiệm. Các cảnh báo cùng tệp hoặc cùng kho có thể phụ thuộc nhau. Để tái lập kết quả, cần xác nhận tên và phiên bản mô hình, phiên bản Semgrep, mã commit của quy trình xử lý, bán kính cửa sổ mã của B và thời hạn trích xuất của C từ hồ sơ đợt chạy ngày 13/12/2026.
+
+\paragraph{Nhãn do người gán.} Hai người gán nhãn các mẫu từ đợt quét kho mã và chưa có kỹ sư công ty xác nhận. Hai quy ước tiêu chí được thêm sau khi phân xử đợt 13/12 (Phụ lục~\ref{app:nhan}), nên mức nhất trí của đợt 14/12 không hoàn toàn độc lập. Đợt 14/12 chỉ gán nhãn 101 trong 262~cảnh báo, nên ước lượng gộp phụ thuộc vào trọng số mẫu.
 
 \paragraph{So sánh.} Các PR được quan sát trong thời gian có bot. Việc thiếu mốc trước triển khai khiến nghiên cứu có thể mô tả kết quả sau bình luận, với khả năng suy luận nhân quả hạn chế. Một cảnh báo biến mất cũng có thể do thay đổi ngoài đề xuất của bot.
 
 \paragraph{Độ chắc chắn.} Cỡ mẫu 17 cảnh báo cho khoảng tin cậy rộng. Nhiều cảnh báo cùng PR có thể phụ thuộc nhau, nên khoảng Wilson theo từng cảnh báo chỉ là số đo mô tả. Kiểm tra độ nhạy theo cụm PR cần dữ liệu theo từng lượt.
 
-\paragraph{Khả năng áp dụng.} Đợt thử bao phủ một công ty trong hai tuần. Cách C tập trung vào Java. BenchmarkJava dùng mã kiểm thử, mô hình và cấu hình khác đợt chạy tại Z. Việc mô hình từng gặp các ca công khai cũng có thể ảnh hưởng đến kết quả đối chứng.
+\paragraph{Khả năng áp dụng.} Đợt thử bao phủ một công ty trong hai tuần. Cách C tập trung vào Java. BenchmarkJava dùng mã kiểm thử, mô hình và cấu hình khác đợt chạy tại Z. Đối chứng và đánh giá trên mã nguồn mở chỉ kiểm sáu loại lỗi chèn và duyệt đường dẫn, không gồm mật mã, kết nối không mã hóa hay ghi nhật ký. Việc mô hình từng gặp các ca công khai cũng có thể ảnh hưởng đến kết quả đối chứng và kết quả trên mã nguồn mở. Nhãn trên mã nguồn mở do các mô hình AI cùng họ gán, chưa có người kiểm định.

@@ -4,11 +4,28 @@
 
 \section{Hiện trạng}
 \label{sec:hien-trang}
-Đợt thử bắt đầu trên ba kho có ngôn ngữ chính là Java. Công ty quản lý mã trên máy chủ nội bộ và chạy CI bằng Jenkins. Bot bổ sung một bình luận tổng hợp trên PR trong luồng rà soát thông thường. Nhóm tổng hợp số liệu sơ bộ trong hai tuần theo PR và theo tuần. Đợt thử Jenkins chưa có số liệu tách theo kho. Phân bố theo kho ở Phụ lục~\ref{app:muoi-kho} thuộc đợt quét riêng ngày 13/12/2026.
+Đợt thử bắt đầu trên ba kho có ngôn ngữ chính là Java. Công ty quản lý mã trên máy chủ nội bộ và chạy CI bằng Jenkins. Bot bổ sung một bình luận tổng hợp trên PR trong luồng rà soát thông thường. Nhóm tổng hợp số liệu sơ bộ trong hai tuần theo PR và theo tuần. Đợt thử Jenkins chưa có số liệu tách theo kho. Phân bố theo kho ở Phụ lục~\ref{app:muoi-kho} thuộc đợt quét riêng ngày 13/12/2026; đợt quét bổ sung ngày 14/12/2026 trên 41~dự án dùng cùng bộ luật và cùng cách chạy B, C.
+
+Bảng~\ref{tab:as-is-to-be} so sánh quy trình rà soát trước đợt thử (AS-IS) với quy trình khi có bot (TO-BE).
+\begin{table}[htbp]
+\centering\small
+\caption{Quy trình rà soát trước và sau khi thêm bot}
+\label{tab:as-is-to-be}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Bước} & \textbf{Trước (AS-IS)} & \textbf{Khi có bot (TO-BE)} \\
+\midrule
+Mở hoặc cập nhật PR & Jenkins chạy CI; chưa có công cụ quét tĩnh bảo mật & Một công việc Jenkins trung tâm quét mã ở bản nguồn và bản đích \\
+Phát hiện dấu hiệu lỗi & Người rà soát tự đọc mã & Semgrep báo cảnh báo mới, LLM nêu nhận định kèm lý do \\
+Trả kết quả & Nhận xét của người rà soát & Thêm một bình luận tổng hợp được cập nhật trên PR \\
+Quyết định hợp nhất & Con người & Con người; bot không chặn và không sửa mã \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Các giai đoạn triển khai}
 \label{sec:giai-doan}
-Bảng~\ref{tab:giai-doan-trien-khai} đối chiếu lộ trình đề xuất với các giai đoạn đã thực hiện. Nhóm ghi nhận các mốc triển khai theo tuần. Nhật ký và ngày bắt đầu, kết thúc cụ thể còn cần đối chiếu.
+Bảng~\ref{tab:giai-doan-trien-khai} đối chiếu lộ trình đề xuất với các giai đoạn đã thực hiện. Nhóm ghi nhận các mốc triển khai theo tuần. Báo cáo không nêu ngày bắt đầu và kết thúc của từng giai đoạn.
 
 \begin{table}[htbp]
 \centering\small

@@ -5,14 +5,14 @@ Tính đến ngày 14/12/2026, nhóm đã hoàn thành hai tuần thử nghiệm
 \section*{Kết quả đã ghi nhận}
 \begin{itemize}
   \item \textbf{Cài đặt.} Nhóm đã kết nối bot với ba kho mã Java qua một công việc Jenkins trung tâm. Công ty cho phép gửi các đoạn mã đã che thông tin nhạy cảm tới mô hình trên hạ tầng đám mây.
-  \item \textbf{Theo dõi PR.} Trong 22~PR đã quét, 11~PR có tổng cộng 17~cảnh báo mới. Nhóm ghi nhận 14~cảnh báo đã được sửa trước khi hợp nhất và không còn xuất hiện khi quét lại. Trong ba cảnh báo còn lại, hai cảnh báo được tác giả PR phản hồi là báo nhầm và một cảnh báo bị bỏ qua.
+  \item \textbf{Theo dõi PR.} Trong 22~PR đã quét, 11~PR có tổng cộng 17~cảnh báo mới. Nhóm ghi nhận 14~cảnh báo không còn xuất hiện khi quét lại trước khi hợp nhất. Trong ba cảnh báo còn lại, hai cảnh báo được tác giả PR phản hồi là báo nhầm và một cảnh báo bị bỏ qua.
   \item \textbf{Xác nhận của công ty.} Trong giấy xác nhận ngày 26/11/2026, công ty ghi nhận bot hỗ trợ phát hiện sớm và phân loại cảnh báo khi rà soát mã (Mục~\ref{sec:xac-nhan}).
 \end{itemize}
 
 \section*{Các việc còn lại trước khi mở rộng}
 \begin{itemize}
   \item \textbf{Đánh giá tác động.} Nhóm chuyển thẳng sang chế độ bình luận, bỏ qua giai đoạn chạy ngầm. Để so sánh với giai đoạn trước khi cài bot, nhóm còn thiếu số liệu về tỉ lệ cảnh báo tự biến mất trên PR lịch sử.
-  \item \textbf{Kiểm chứng kết quả.} Cần đối chiếu các bản sửa, bổ sung tên luật còn thiếu cho ba cảnh báo và thu thập nhãn độc lập để đánh giá độ đúng của bộ lọc. Nhóm chưa có kết quả khảo sát hoặc phỏng vấn lập trình viên.
+  \item \textbf{Kiểm chứng kết quả.} Cần đối chiếu các bản sửa và bổ sung tên luật còn thiếu cho ba cảnh báo. Nhãn do người gán đã có cho 200~cảnh báo của hai đợt quét kho mã (Mục~\ref{sec:kq-nhan-nguoi}) nhưng chưa có cho cảnh báo trên PR. Nhóm chưa có kết quả khảo sát hoặc phỏng vấn lập trình viên.
   \item \textbf{Vận hành.} Cần rà soát việc tách quyền giữa các bước Jenkins, hoàn thiện hồ sơ cấu hình, đo thời gian CI tăng thêm và xác định chi phí trên mỗi PR.
 \end{itemize}
 
@@ -36,6 +36,25 @@ Không xác định & Thông tin hiện có chưa đủ để quyết định tr
 \end{table}
 
 Biểu mẫu gán nhãn ghi mã cảnh báo, nhãn, một câu lý do và tệp hoặc dòng mã làm căn cứ. Mã kiểm thử được đánh dấu riêng. Người gán nhãn độc lập ghi nhận định trước khi xem ý kiến của người gán khác. Người phân xử lưu nhãn cuối và lý do thay đổi trong các ca bất đồng.
+
+Hai đợt gán nhãn của nhóm dùng tiêu chí này với cùng quy trình: hai người gán độc lập trên phiếu chỉ có mã ca, luật, CWE và mức độ, rồi nhóm phân xử các ca bất đồng bằng cách đọc lại mã. Sau khi phân xử 5 ca bất đồng của đợt 13/12, nhóm thống nhất thêm hai quy ước và ghi vào phiếu của đợt 14/12: cảnh báo XML (CWE-611) chỉ là Thật khi tìm được đường gọi từ dữ liệu ngoài tới bộ phân tích, còn hàm không có nơi gọi trong kho mã thì là Sai; cảnh báo của luật \texttt{bad-hexa-conversion} là Sai nếu mã đã đệm số 0. Bảng~\ref{tab:nhan-hai-dot} cho kết quả. Các nhãn cuối đều là Thật hoặc Sai, không ca nào được gán Không xác định.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kết quả gán nhãn của hai đợt}
+\label{tab:nhan-hai-dot}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}
+\toprule
+\textbf{Chỉ tiêu} & \textbf{Đợt 13/12} & \textbf{Đợt 14/12} \\
+\midrule
+Số cảnh báo được gán nhãn & 99 & 101 (mẫu từ 262) \\
+Hệ số kappa của Cohen & 0,90 & 0,88 \\
+Số ca hai người trùng nhãn & 94 & 95 \\
+Số ca nhóm phân xử & 5 & 6 \\
+Nhãn cuối: Thật / Sai & 60 / 39 & 47 / 54 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \chapter{Khảo sát lập trình viên}
 \label{app:khao-sat}
@@ -62,7 +81,7 @@ Câu hỏi mở: Bạn thường bỏ qua cảnh báo trong tình huống nào? 
 \label{app:xac-nhan}
 Trong đợt thử Jenkins kéo dài hai tuần, nhóm tổng hợp số PR, số cảnh báo và cách lập trình viên xử lý cảnh báo. Báo cáo dùng tên quy ước \emph{công ty~Z} và không nêu tên dự án hay danh tính lập trình viên.
 
-Trong đợt quét riêng ngày 13/12/2026, nhóm dùng các mã R01--R10 thay cho tên kho. Phụ lục~\ref{app:muoi-kho} trình bày số liệu theo nhóm cảnh báo và theo kho. Báo cáo không kèm mã nguồn nội bộ hay kết quả quét thô của công ty.
+Trong đợt quét riêng ngày 13/12/2026, nhóm dùng các mã R01--R10 thay cho tên của mười kho mã nội bộ của \congtyZ{}. Phụ lục~\ref{app:muoi-kho} trình bày số liệu theo nhóm cảnh báo và theo kho. Đợt quét bổ sung ngày 14/12/2026 dùng các mã T01--T44 theo cùng cách. Báo cáo không kèm mã nguồn nội bộ hay kết quả quét thô của công ty. Các số liệu về nhãn do người gán chỉ gồm số đếm và tỉ lệ tổng hợp, và đã được công ty duyệt.
 \fi
 
 \chapter{Số liệu ghép cặp theo nhóm và kho mã}
@@ -111,4 +130,4 @@ Tổng & 99 & 32 / 9 / 58 & 30 / 9 / 60 & 27 \\
 \end{tabularx}
 \end{table}
 
-Theo bản tổng hợp, R05 và R07 không có bản ghi cảnh báo. Cần kiểm tra nhật ký để xác nhận trạng thái quét của hai kho. Tổng theo nhóm, kho và ngữ cảnh khớp với Bảng~\ref{tab:cap-bc}. Nhóm chưa đối chiếu từng cảnh báo với tệp, PR và nhật ký chạy.
+Theo bản tổng hợp, R05 và R07 không có bản ghi cảnh báo. Số liệu hiện có không cho biết hai kho này không có cảnh báo hay chưa được quét. Tổng theo nhóm, kho và ngữ cảnh khớp với Bảng~\ref{tab:cap-bc}. Nhóm chưa đối chiếu từng cảnh báo với tệp, PR và nhật ký chạy.

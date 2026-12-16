@@ -5,13 +5,32 @@
 \label{sec:ket-luan}
 Trong đợt thử hai tuần tại \congtyZ{}, bot Jenkins đưa cảnh báo Semgrep vào quy trình rà soát PR. Nhóm dùng hai phép so sánh bổ sung để tách câu hỏi về thay đổi nhận định khỏi câu hỏi về độ đúng của bộ lọc.
 
-\paragraph{RQ1.} Trong 22~PR đã chạy, 11~PR phát sinh 17~cảnh báo mới, trung bình 0,77 cảnh báo trên mỗi PR đã chạy. Chưa có nhãn kỹ thuật độc lập để tính tỉ lệ cảnh báo sai tại công ty.
+Bảng~\ref{tab:gia-thuyet} đối chiếu các giả thuyết của đề cương với dữ liệu đã có.
+\begin{table}[htbp]
+\centering\small
+\caption{Trạng thái các giả thuyết}
+\label{tab:gia-thuyet}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Giả thuyết} & \textbf{Trạng thái} \\
+\midrule
+H1 & Một phần: trên mẫu có nhãn người của hai đợt quét kho mã, tỉ lệ sai nền ước tính 47,0\% (khoảng 33,9--59,5\%), khoảng tin cậy nằm dưới 76\%. Chưa kiểm định trên cảnh báo của PR. \\
+H2a & Chưa được ủng hộ: trên BenchmarkJava C thu gọn nhầm 3/89 so với 1/89 của B (số đếm nhỏ); trên mã Z (nhãn người) C loại nhầm 0,5\% so với 1,0\% của B. Kết quả trái chiều giữa hai nguồn có nhãn đáp án; mã nguồn mở (nhãn AI, cả hai 0/13) chỉ để tham khảo. \\
+H2b & Kết quả trái chiều: BenchmarkJava C 68/74, B 51/74, nhưng trên mã Z (nhãn người) C loại 33,2\% cảnh báo sai, thấp hơn B (42,1\%). Mã nguồn mở (nhãn AI, cả hai 73/99) chỉ để tham khảo. \\
+H2c & Chưa kiểm định: chưa chạy mô hình tại chỗ. \\
+H3 & Chưa kiểm định: không có mốc PR trước khi có bot. \\
+H4 & Chưa kiểm định: chưa chạy tập CVE. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{RQ1.} Trong 22~PR đã chạy, 11~PR phát sinh 17~cảnh báo mới, trung bình 0,77 cảnh báo trên mỗi PR đã chạy. Trên cảnh báo của PR chưa có nhãn để tính tỉ lệ cảnh báo sai. Trên hai đợt quét kho mã có nhãn người, tỉ lệ này ước tính 47,0\% (khoảng 33,9--59,5\%, Mục~\ref{sec:kq-nhan-nguoi}).
 
 \paragraph{RQ2.} B và C giữ mở cả 17~cảnh báo trong đợt thử Jenkins. Trong đợt quét riêng trên 10~kho mã, mỗi cách đề xuất thu gọn 9/99 cảnh báo, trong đó 8 cảnh báo trùng nhau. Có 26/27 cặp khác nhãn liên quan đến “chưa rõ”. Kết quả này cho thấy hai cách chủ yếu khác nhau ở việc có đưa ra kết luận hay không.
 
-Trên BenchmarkJava, C phân loại đúng 152/163 cảnh báo và B đúng 122/163 ($p \approx 9{,}25 \times 10^{-6}$). C thu gọn 68/74 cảnh báo sai và 3/89 cảnh báo thật. B thu gọn 51/74 cảnh báo sai và 1/89 cảnh báo thật. Độ đúng của hai cách trên mã công ty vẫn chưa xác định. Nhóm chưa có kết quả so sánh mô hình chạy tại chỗ với mô hình chạy trên hạ tầng đám mây trên cùng dữ liệu.
+Trên BenchmarkJava, C phân loại đúng 152/163 cảnh báo và B đúng 122/163 ($p \approx 9{,}25 \times 10^{-6}$). C thu gọn 68/74 cảnh báo sai và 3/89 cảnh báo thật. B thu gọn 51/74 cảnh báo sai và 1/89 cảnh báo thật. Trên 121~cảnh báo mã nguồn mở, mỗi cách thu gọn 73/99 cảnh báo sai và không thu gọn cảnh báo thật nào trong 13 cảnh báo; nhãn ở đây do AI gán nên chỉ để tham khảo, và nhóm chưa phát hiện khác biệt giữa hai cách. Qua ba lần chạy, nhãn của B đổi ở 12\% và của C ở 22\% số cảnh báo. Trên mã công ty, đối chiếu với nhãn người cho thấy B loại ước tính 42,1\% cảnh báo sai (khoảng 21,1--64,9\%) và C 33,2\% (14,2--54,6\%), nên chưa kết luận được hai cách đạt ngưỡng 50\%. Cả hai loại nhầm cảnh báo thật rất ít (1,0\% và 0,5\%). B nhỉnh hơn C 3,9 điểm về tỉ lệ quyết định đúng (khoảng 1,2--7,1). Mỗi cách chỉ chạy một lần. Nhóm chưa có kết quả so sánh mô hình chạy tại chỗ với mô hình chạy trên hạ tầng đám mây trên cùng dữ liệu.
 
-\paragraph{RQ3.} Nhóm ghi nhận 14/17 cảnh báo được sửa trước khi hợp nhất (82\%, khoảng tin cậy 95\% từ 59\% đến 94\%). Thiếu mốc lịch sử và hồ sơ đối chiếu bản sửa nên chưa thể xác định tác động của bot. Chưa có kết quả khảo sát hoặc phỏng vấn lập trình viên. Lượt chạy Jenkins lâu nhất là 14 phút. Nhóm chưa đo phần CI tăng thêm và chưa xác định chi phí mỗi PR.
+\paragraph{RQ3.} Nhóm ghi nhận 14/17 cảnh báo biến mất trước khi hợp nhất khi quét lại (82\%, khoảng tin cậy 95\% từ 59\% đến 94\%). Thiếu mốc lịch sử và hồ sơ đối chiếu thay đổi nên chưa thể xác định tác động của bot. Chưa có kết quả khảo sát hoặc phỏng vấn lập trình viên. Lượt chạy Jenkins lâu nhất là 14 phút. Nhóm chưa đo phần CI tăng thêm và chưa xác định chi phí mỗi PR.
 
 \paragraph{RQ4.} Nhóm chưa đánh giá 30 cặp phiên bản theo CVE. Vì vậy, chưa thể đối chiếu thứ hạng với dữ liệu tại Z hoặc so sánh theo thời điểm công bố.
 
@@ -19,8 +38,8 @@ Trên BenchmarkJava, C phân loại đúng 152/163 cảnh báo và B đúng 122/
 \label{sec:huong-phat-trien}
 Bằng chứng hiện tại chưa đủ để khuyến nghị mở rộng bộ lọc tại Z. Ba bước tiếp theo cần giải quyết những giới hạn khác nhau của các đợt đánh giá.
 
-\paragraph{Xác minh các quyết định lọc.} Trên tập 99~cảnh báo, nhóm cần đối chiếu từng cặp nhận định với mã nguồn và nhãn độc lập. Việc chỉ kiểm tra 27~cặp bất đồng có thể bỏ sót lỗi thật ở những cảnh báo cả hai cách cùng đề xuất loại. Nhóm cũng cần bổ sung hồ sơ cấu hình và lặp lại phép phân loại với cùng đầu vào để đo độ ổn định của mô hình.
+\paragraph{Xác minh các quyết định lọc.} Nhãn người hiện có cho 99~cảnh báo của đợt 13/12 và mẫu 101~cảnh báo của đợt 14/12, do hai người gán và chưa có kỹ sư công ty xác nhận. Nhóm cần mở rộng nhãn ra phần chưa gán của 262~cảnh báo và cảnh báo trên PR, có người kiểm tra độc lập, vì khoảng tin cậy hiện còn rộng, và các tỉ lệ chỉ có vài ca như loại nhầm cần nhiều cảnh báo thật hơn để khoảng bootstrap theo kho đáng tin. Nhóm cũng cần bổ sung hồ sơ cấu hình và lặp lại phép phân loại với cùng đầu vào để đo độ ổn định của mô hình.
 
 \paragraph{Đo hiệu quả trên PR.} Trong đợt thử Jenkins, nhóm cần đối chiếu bản sửa và tên luật còn thiếu. Đợt theo dõi tiếp theo cần có mốc lịch sử, phản hồi từ lập trình viên và số đo riêng cho thời gian CI tăng thêm cùng chi phí mỗi PR.
 
-\paragraph{Kiểm tra khả năng khái quát.} Khi có nhãn tham chiếu trên mã công ty, nhóm có thể đối chiếu thứ hạng các cách với kết quả trên tập cặp phiên bản theo CVE dự kiến ở Mục~\ref{sec:hieu-chuan}.
+\paragraph{Kiểm tra khả năng khái quát.} Khi nhãn trên mã công ty được mở rộng và được kỹ sư công ty xác nhận, nhóm có thể đối chiếu thứ hạng các cách với kết quả trên tập cặp phiên bản theo CVE dự kiến ở Mục~\ref{sec:hieu-chuan}.

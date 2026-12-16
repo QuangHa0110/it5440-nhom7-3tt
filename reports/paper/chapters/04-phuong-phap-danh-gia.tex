@@ -17,13 +17,13 @@ Nhóm quan sát 22~PR mới trong hai tuần bot hoạt động tại \congtyZ{}
 \textbf{Câu hỏi} & \textbf{Nguồn và đơn vị phân tích} & \textbf{Số đo đã có} \\
 \midrule
 RQ1 & PR mới được quét trong hai tuần tại Z & Mật độ cảnh báo và phân bố theo loại. \\
-RQ2 & Cảnh báo trong đợt thử Jenkins, đợt quét 10~kho mã và BenchmarkJava & Phân bố nhận định trong đợt thử, mức nhất trí trên 10~kho mã và độ đúng trên BenchmarkJava. \\
+RQ2 & Cảnh báo trong đợt thử Jenkins, đợt quét 10~kho mã, BenchmarkJava và mã nguồn mở & Phân bố nhận định trong đợt thử, mức nhất trí trên 10~kho mã, độ đúng trên BenchmarkJava và mã nguồn mở. \\
 RQ3 & Cảnh báo đã hiển thị và lượt chạy Jenkins tại Z & Tỉ lệ ghi nhận sửa, phản hồi, thời gian lượt chạy và lượng token ước tính. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Với RQ1, nhóm tính mật độ cảnh báo trên toàn bộ PR đã chạy, kể cả PR không phát sinh cảnh báo, và trên nhóm PR có ít nhất một cảnh báo. Với RQ2, nhóm tổng hợp nhận định từ mỗi cách trên cùng tập cảnh báo. Chưa có nhãn độc lập để tính tỉ lệ cảnh báo sai hoặc đánh giá độ đúng của các nhận định tại Z.
+Với RQ1, nhóm tính mật độ cảnh báo trên toàn bộ PR đã chạy, kể cả PR không phát sinh cảnh báo, và trên nhóm PR có ít nhất một cảnh báo. Với RQ2, nhóm tổng hợp nhận định từ mỗi cách trên cùng tập cảnh báo. Trên đợt thử Jenkins chưa có nhãn độc lập. Tỉ lệ cảnh báo sai và độ đúng của các nhận định tại Z được đo riêng trên hai đợt quét kho mã có nhãn do người gán (Mục~\ref{sec:pp-nhan-nguoi}).
 
 Với RQ3, nhóm đếm các cảnh báo ghi nhận đã sửa trước khi hợp nhất và kiểm tra chúng biến mất sau khi quét lại. Nhóm chưa đối chiếu toàn bộ bản ghi thay đổi. Chỉ số \emph{báo sai hiệu dụng} là số cảnh báo bị tác giả báo nhầm hoặc bị bỏ qua chia cho số cảnh báo đã hiển thị. Hai phản hồi báo nhầm là nhận xét của tác giả PR và chưa được xác minh độc lập. Nhóm trình bày các tỉ lệ xử lý kèm số đếm và khoảng tin cậy Wilson 95\%.
 
@@ -33,14 +33,34 @@ Nhóm ghi nhận thời gian lượt chạy Jenkins và lượng token ước t�
 \label{sec:pp-muoi-kho}
 Câu hỏi cụ thể của phép so sánh này thuộc RQ2. \emph{Trên cùng tập cảnh báo, các quyết định giữ, loại và chưa rõ thay đổi thế nào khi chuyển từ cửa sổ mã của B sang ngữ cảnh do C trích xuất?}
 
-Theo bản tổng hợp nội bộ \emph{Số liệu thực nghiệm đợt chạy 10 repo} ngày 13/12/2026, nhóm quét 10~kho mã (R01--R10) bằng Semgrep với bộ luật \texttt{p/default} đã khóa. Kết quả quét chính gồm 99~cảnh báo, trong đó có 57~cảnh báo mức cao và 42~cảnh báo mức trung bình. Nhóm tạo một PR tổng hợp cho mỗi tệp có cảnh báo, thu được 45~PR. Do các tệp được chọn sau khi quét, nhóm dùng từng cảnh báo làm đơn vị so sánh và chỉ dùng 45~PR để nhóm dữ liệu. Các phép đo về tần suất cảnh báo và hành vi trên PR ở RQ1 và RQ3 vẫn dựa trên đợt thử Jenkins.
+Ngày 13/12/2026, nhóm quét 10~kho mã nội bộ của \congtyZ{} (R01--R10) bằng Semgrep với bộ luật \texttt{p/default} đã khóa. Kết quả quét chính gồm 99~cảnh báo, trong đó có 57~cảnh báo mức cao và 42~cảnh báo mức trung bình. Nhóm tạo một PR tổng hợp cho mỗi tệp có cảnh báo, thu được 45~PR. Do các tệp được chọn sau khi quét, nhóm dùng từng cảnh báo làm đơn vị so sánh và chỉ dùng 45~PR để nhóm dữ liệu. Các phép đo về tần suất cảnh báo và hành vi trên PR ở RQ1 và RQ3 vẫn dựa trên đợt thử Jenkins.
 
-Cách A cung cấp tập cảnh báo chung. Với mỗi cảnh báo, nhóm chạy B và C mỗi cách một lần, che thông tin bí mật trước khi gọi Claude qua \texttt{claude -p}. Trong bản tổng hợp, “giữ” và “loại” lần lượt chỉ đề xuất giữ mở và đề xuất thu gọn. Nhóm giữ riêng nhãn “chưa rõ”. Ba nhãn mô tả nhận định của mô hình. Việc xác định một cảnh báo là thật hay sai cần căn cứ độc lập theo Phụ lục~\ref{app:nhan}.
+Cách A cung cấp tập cảnh báo chung. Với mỗi cảnh báo, nhóm chạy B và C mỗi cách một lần, che thông tin bí mật trước khi gọi Claude qua \texttt{claude -p}. Trong kết quả, “giữ” và “loại” lần lượt chỉ đề xuất giữ mở và đề xuất thu gọn. Nhóm giữ riêng nhãn “chưa rõ”. Trong báo cáo, “loại” một cảnh báo cũng chỉ việc đề xuất thu gọn; cảnh báo không bị xóa. Ba nhãn mô tả nhận định của mô hình. Việc xác định một cảnh báo là thật hay sai dựa trên nhãn do người gán theo Phụ lục~\ref{app:nhan}, trình bày ở Mục~\ref{sec:pp-nhan-nguoi}.
 
 Nhóm lập bảng chéo ba nhãn để đếm các cặp trùng và khác nhãn. Hệ số kappa của Cohen ở đây đo mức nhất trí giữa B và C sau khi hiệu chỉnh theo tỉ lệ từng nhãn của mỗi cách. Với từng quyết định “giữ” và “loại”, nhóm gộp hai nhãn còn lại thành một nhóm và dùng phép kiểm McNemar chính xác hai phía để so sánh tỉ lệ gán nhãn. Nhóm cũng phân tổ theo ngữ cảnh C thực nhận, loại cảnh báo và kho mã.
 
+\subsection{Đối chiếu với nhãn do người gán}
+\label{sec:pp-nhan-nguoi}
+Để đo độ đúng của B và C, nhóm đối chiếu nhận định của hai cách với nhãn do người gán trên hai tập cảnh báo của \congtyZ{}.
+
+\paragraph{Tập cảnh báo.} Tập thứ nhất là toàn bộ 99~cảnh báo của đợt 13/12 (R01--R10). Tập thứ hai lấy từ đợt quét bổ sung ngày 14/12/2026 trên 44~thư mục dự án (T01--T44). Ba thư mục trùng với R01--R03 bị loại, còn 41~dự án, trong đó năm dự án chỉ có tài liệu. Đợt này dùng cùng bộ luật \texttt{p/default} đã khóa (cùng mã băm bộ luật với đợt 13/12) và cùng cách chạy B, C một lần trên từng cảnh báo sau khi gộp trùng; kết quả là 262~cảnh báo ở 30~dự án. Mười một dự án còn lại không có cảnh báo: năm dự án chỉ có tài liệu và sáu dự án Java nhỏ (từ 4 đến 37~tệp Java) không khớp luật nào.
+
+\paragraph{Lấy mẫu.} Gán nhãn toàn bộ 262~cảnh báo vượt khả năng của hai người gán, nên nhóm lấy mẫu phân tầng theo cặp (luật, B có khác C hay không). Các tầng nhỏ được lấy trước theo vòng tròn, mỗi dự án tối đa 12~cảnh báo để không để một dự án chiếm mẫu, và mỗi ca được ghi trọng số bằng số cảnh báo của tầng mà ca đó đại diện. Mẫu lấy dư ca B khác C so với tỉ lệ thật để B và C có đủ cặp bất đồng, nên tỉ lệ thô trên mẫu chỉ mang tính mô tả. Giới hạn mười hai ca không bị chạm ở đợt này (dự án được chọn nhiều nhất có 10~ca), nên không làm lệch cơ cấu kho trong mẫu; nếu bị chạm, trọng số vẫn cộng đúng cỡ tầng nhưng các kho lớn sẽ bị đại diện thiếu. Các ước lượng cho cả đợt dùng trọng số này. Đợt 13/12 gán nhãn toàn bộ, mọi trọng số bằng 1.
+
+\paragraph{Gán nhãn.} Mỗi tập có hai người gán độc lập theo Phụ lục~\ref{app:nhan}. Tờ phiếu chỉ ghi mã ca, luật, CWE và mức độ, không ghi nhãn của A, B, C, tên tệp hay dòng mã. Nhóm tính kappa của Cohen giữa hai người trước khi phân xử với ngưỡng 0,6 đặt trước, rồi kiểm tra lại mã để phân xử các ca bất đồng. Các ca phân xử và lý do được ghi lại. Nhãn của B và C không được dùng để tạo nhãn đáp án (Mục~\ref{sec:triet-ly}).
+
+\paragraph{Số đo.} Trên các ca có nhãn Thật hoặc Sai, nhóm tính bốn tỉ lệ: tỉ lệ cảnh báo sai nền, tỉ lệ cảnh báo sai bị loại $r_{\mathrm{sai}}$ và tỉ lệ cảnh báo thật bị loại nhầm $r_{\mathrm{that}}$ theo công thức~\eqref{eq:tll} và~\eqref{eq:thu-gon-nham}, cùng tỉ lệ nhãn “chưa rõ”. Nhóm ước lượng độ đúng từng cách là tỉ lệ cảnh báo giữ có nhãn Thật. Nhóm so B với C bằng McNemar chính xác trên các ca đúng khác nhau ở đợt gán nhãn toàn bộ, và bằng hiệu tỉ lệ quyết định đúng có trọng số ở ước lượng gộp. Với ước lượng gộp có trọng số, khoảng tin cậy là bootstrap 95\% theo cụm kho (2\,000 lần lấy mẫu lại), vì cảnh báo cùng kho không độc lập. Với các tỉ lệ chỉ có vài ca (như cảnh báo thật bị loại nhầm), bootstrap có thể cho khoảng quá hẹp, nên nhóm đọc kèm khoảng Wilson trên số đếm thô. Cách này chưa tính dao động giữa các lần chạy mô hình, vì mỗi cách chỉ chạy một lần.
+
+Các ngưỡng đánh giá lấy từ giao thức: bộ lọc đáng dùng khi loại ít nhất 50\% cảnh báo sai và loại nhầm không quá 10\% cảnh báo thật.
+
+\subsection{Đánh giá trên kho mã nguồn mở}
+\label{sec:pp-oss}
+Với cấu hình khóa \texttt{eval-freeze-1}, có mã băm các tệp ghi tại \path{Code/configs/eval/manifest.json} trong mã nguồn nộp kèm (mô hình \texttt{deepseek-v4.1-flash-1017}, chỉ dẫn \texttt{v1}, cửa sổ $\pm 40$ dòng cho B), nhóm quét các mốc lịch sử của sáu kho Java mã nguồn mở. Ba kho (Apache OFBiz, OpenCms, JSPWiki) dùng để phát triển; ba kho (DSpace, OpenMRS Core, Apache Roller) dùng để đánh giá, thu được 121~cảnh báo duy nhất. Đây không phải cảnh báo trên PR. Cấu hình này chỉ có luật cho sáu loại lỗi chèn và duyệt đường dẫn (CWE-22, 78, 79, 89, 90 và 643), và được dùng cho cả đối chứng trên BenchmarkJava; đợt thử tại \congtyZ{} dùng bộ luật rộng hơn.
+
+Nhãn tham chiếu do mô hình trí tuệ nhân tạo gán: Claude Opus gán toàn bộ sau khi đọc sơ lược, Claude Sonnet gán độc lập 50~ca mẫu (kappa 0,613), ca bất đồng được ghi Không xác định. Không có người kiểm định. Cách làm này không đáp ứng yêu cầu nhãn do người gán ở Mục~\ref{sec:triet-ly}, nên kết quả chỉ có giá trị tham khảo. Ở lượt đầu, 31~nhận định thành \texttt{unknown} do hết trần token, khi đó tỉ lệ cảnh báo sai bị thu gọn là 64\% với B và 66\% với C; nhóm chạy lại mốc bị ảnh hưởng sau khi đã xem kết quả, giữ nguyên mô hình, chỉ dẫn, bộ luật và cửa sổ mã.
+
 \subsection{Đối chứng trên BenchmarkJava}
-Hồ sơ kiểm thử gọi phép đối chứng trên OWASP BenchmarkJava 1.2 là D2. Nhóm dùng đáp án đi kèm và chỉ chấm cảnh báo khớp loại điểm yếu của ca kiểm thử. Trên tập đối chứng, cả hai cách được chấm theo cùng đáp án, kể cả khi cách phân loại trả về \texttt{unknown}. Với mỗi cách, một cảnh báo là ứng viên thu gọn nếu nhận định hợp lệ là \texttt{likely\_false}. Cách A giữ toàn bộ cảnh báo trong tập so sánh. Nhóm dùng đáp án để tính hai tỉ lệ và trình bày chúng kèm khoảng tin cậy Wilson 95\%.
+Trong phép đối chứng trên OWASP BenchmarkJava 1.2, nhóm dùng đáp án đi kèm và chỉ chấm cảnh báo khớp loại điểm yếu của ca kiểm thử. Trên tập đối chứng, cả hai cách được chấm theo cùng đáp án, kể cả khi cách phân loại trả về \texttt{unknown}. Với mỗi cách, một cảnh báo là ứng viên thu gọn nếu nhận định hợp lệ là \texttt{likely\_false}. Cách A giữ toàn bộ cảnh báo trong tập so sánh. Nhóm dùng đáp án để tính hai tỉ lệ và trình bày chúng kèm khoảng tin cậy Wilson 95\%.
 \begin{equation}
   r_{\mathrm{sai}} = \frac{\text{số cảnh báo sai bị thu gọn}}{\text{số cảnh báo sai}}
   \label{eq:tll}
@@ -65,7 +85,7 @@ Trước khi chạy tập đánh giá theo giao thức này, nhóm cần ghi l�
 
 \subsection{Gán nhãn độc lập}
 \label{sec:nhan}
-Nhãn tham chiếu của cảnh báo gồm \emph{Thật}, \emph{Sai} và \emph{Không xác định}. Người gán nhãn xem cảnh báo gốc và mã liên quan, ghi lý do cùng vị trí làm căn cứ theo Phụ lục~\ref{app:nhan}. Trên \texttt{eval}, hai người dự kiến gán độc lập và không thấy nhận định của A, B, C. Người thứ ba phân xử bất đồng. Trên \texttt{dev}, hai người sẽ gán 30 cảnh báo đầu để hiệu chỉnh tiêu chí, sau đó một người gán các cảnh báo còn lại. Những ca cần hiểu nghiệp vụ sẽ được gửi cho kỹ sư được chỉ định của công ty.
+Nhãn tham chiếu của cảnh báo gồm \emph{Thật}, \emph{Sai} và \emph{Không xác định}. Người gán nhãn xem cảnh báo gốc và mã liên quan, ghi lý do cùng vị trí làm căn cứ theo Phụ lục~\ref{app:nhan}. Trên \texttt{eval}, hai người dự kiến gán độc lập và không thấy nhận định của A, B, C. Người thứ ba phân xử bất đồng. Trên \texttt{dev}, hai người sẽ gán 30 cảnh báo đầu để hiệu chỉnh tiêu chí, sau đó một người gán các cảnh báo còn lại. Những ca cần hiểu nghiệp vụ sẽ được gửi cho kỹ sư được chỉ định của công ty. Trên hai tập cảnh báo của \congtyZ{} ở Mục~\ref{sec:pp-nhan-nguoi}, hai người gán độc lập và nhóm phân xử các ca bất đồng bằng cách đọc lại mã, chưa có người phân xử thứ ba và chưa có kỹ sư công ty xác nhận nhãn.
 
 \subsection{Các số đo}
 \label{sec:so-do}
@@ -73,13 +93,36 @@ Nhãn tham chiếu của cảnh báo gồm \emph{Thật}, \emph{Sai} và \emph{K
 
 \paragraph{Hiệu quả lọc (RQ2).} Nhóm sẽ tính hai tỉ lệ thu gọn theo công thức~\eqref{eq:tll} và~\eqref{eq:thu-gon-nham} trên tập cảnh báo có nhãn. Chỉ số lượt đọc tiết kiệm trên mỗi cảnh báo thật bị thu gọn được ước tính bằng $p\,r_{\mathrm{sai}} / [(1-p)\,r_{\mathrm{that}}]$. Khi mẫu số bằng 0, nhóm sẽ báo cáo tử số, mẫu số và ghi tỉ số không xác định. Nhóm sẽ tính theo tỉ lệ cảnh báo sai trong tập cảnh báo có nhãn và dùng 22\% và 76\% làm hai kịch bản giả định để phân tích độ nhạy. Việc lập trình viên có mở lại cảnh báo thu gọn hay không cần được đo qua dữ liệu hành vi.
 
-Khi so sánh B với C, nhóm sẽ dùng tập ghép cặp và báo cáo mẫu số cùng lý do loại mẫu. Nhóm sẽ ghi số nhận định chưa đủ thông tin, không hợp lệ hoặc bị thiếu. Phép đo độ ổn định dự kiến chạy ba lần trên 50 cảnh báo với cùng cấu hình và tắt bộ nhớ đệm. Nhóm chỉ so sánh mô hình chạy tại chỗ với mô hình chạy trên hạ tầng đám mây khi cả hai môi trường được phép dùng cùng dữ liệu.
+Khi so sánh B với C, nhóm sẽ dùng tập ghép cặp và báo cáo mẫu số cùng lý do loại mẫu. Nhóm sẽ ghi số nhận định chưa đủ thông tin, không hợp lệ hoặc bị thiếu. Phép đo độ ổn định trên mã công ty dự kiến chạy ba lần trên 50 cảnh báo với cùng cấu hình và tắt bộ nhớ đệm; trên mã nguồn mở, phép đo này đã được chạy (Mục~\ref{sec:kq-oss}). Nhóm chỉ so sánh mô hình chạy tại chỗ với mô hình chạy trên hạ tầng đám mây khi cả hai môi trường được phép dùng cùng dữ liệu.
 
 \paragraph{Hành vi và chi phí (RQ3).} Giao thức ghi nhận một cảnh báo đã sửa khi thay đổi sau đó sửa phần mã liên quan và cảnh báo biến mất khi quét lại. Nhóm dự kiến đối chiếu tỉ lệ sửa với tỉ lệ cảnh báo tự biến mất trên PR lịch sử. Nhóm sẽ dùng bảng hỏi ở Phụ lục~\ref{app:khao-sat} và phỏng vấn để thu nhận đánh giá của lập trình viên. Để tách thời gian CI tăng thêm, nhóm cần mốc thời gian CI khi chưa có bot. Giao thức còn dự kiến đo độ trễ từ sự kiện PR đến bình luận, phân vị thứ 90 và chi phí tiền trên mỗi PR.
 
+Bảng~\ref{tab:ma-tran-do} gom các số đo, mốc so sánh và tình trạng đo.
+\begin{table}[htbp]
+\centering\small
+\caption{Ma trận đo}
+\label{tab:ma-tran-do}
+\begin{tabularx}{\textwidth}{@{}lXXl@{}}
+\toprule
+\textbf{Câu hỏi} & \textbf{Số đo} & \textbf{Mốc hoặc cách tính} & \textbf{Đã đo} \\
+\midrule
+RQ1 & Tỉ lệ cảnh báo sai & Cảnh báo Sai trên cảnh báo có nhãn; H1: 76\% & Một phần \\
+RQ1 & Mật độ cảnh báo & Cảnh báo mới trên mỗi PR, theo luật & Có \\
+RQ2 & Tỉ lệ thu gọn cảnh báo sai và thu gọn nhầm & Ngưỡng ít nhất 50\% và không quá 10\% & Một phần \\
+RQ2 & Lượt đọc tiết kiệm trên mỗi cảnh báo thật bị mất & Theo tỉ lệ nền đo được, 22\% và 76\% & Minh họa \\
+RQ2 & Tỉ lệ \texttt{unknown}, độ ổn định & Chạy lại nhiều lần, tắt bộ nhớ đệm & Một phần \\
+RQ3 & Tỉ lệ được sửa & So với tỉ lệ tự biến mất trên PR lịch sử & Thiếu mốc \\
+RQ3 & Báo sai hiệu dụng & Dưới 10\% \cite{sadowski2018google} & Có \\
+RQ3 & Thời gian, token, chi phí & Trung vị, phân vị 90, tiền trên mỗi PR & Một phần \\
+RQ3 & Cảm nhận của lập trình viên & Khảo sát và phỏng vấn & Chưa \\
+RQ4 & Chấm theo cặp CVE & Giữ ở bản lỗi, im ở bản vá & Chưa \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Thống kê}
 \label{sec:thong-ke}
-Mỗi tỉ lệ thực nghiệm sẽ đi kèm số đếm, mẫu số và khoảng tin cậy Wilson 95\% khi đủ điều kiện áp dụng. Phép kiểm McNemar chính xác dùng các ca mà hai cách đưa ra quyết định khác nhau trên cùng cảnh báo, với số ca bất đồng được trình bày cùng giá trị kiểm định. Khi có nhãn tham chiếu, nhóm sẽ tính riêng hệ số kappa của Cohen giữa hai người gán nhãn trước khi phân xử. Vì cảnh báo trong một PR có thể phụ thuộc lẫn nhau, nhóm dự kiến kiểm tra độ nhạy bằng lấy mẫu lại theo cụm PR.
+Mỗi tỉ lệ thực nghiệm sẽ đi kèm số đếm, mẫu số và khoảng tin cậy Wilson 95\% khi đủ điều kiện áp dụng. Phép kiểm McNemar chính xác dùng các ca mà hai cách đưa ra quyết định khác nhau trên cùng cảnh báo, với số ca bất đồng được trình bày cùng giá trị kiểm định. Khi có nhãn tham chiếu, nhóm sẽ tính riêng hệ số kappa của Cohen giữa hai người gán nhãn trước khi phân xử. Vì cảnh báo trong một PR có thể phụ thuộc lẫn nhau, nhóm dự kiến kiểm tra độ nhạy bằng lấy mẫu lại theo cụm PR. Trên hai tập có nhãn người của Mục~\ref{sec:pp-nhan-nguoi}, nhóm đã lấy mẫu lại theo cụm kho vì đơn vị là cảnh báo của kho mã, không phải PR.
 
 Khi có đủ dữ liệu từ Z và phép kiểm tra theo CVE, nhóm dự kiến dùng hệ số Kendall $\tau$ để đối chiếu thứ hạng.
 

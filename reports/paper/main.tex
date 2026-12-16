@@ -1,4 +1,4 @@
-% Báo cáo đầy đủ tiểu luận IT5440, đề tài 3TT, nhóm 7.
+% Báo cáo đầy đủ tiểu luận IT5440, đề tài 3TT, nhóm M7.
 % Biên dịch bằng XeLaTeX: latexmk -xelatex main.tex  (xem README.md).
 % Quy cách theo "Hướng dẫn làm và nộp tiểu luận môn học IT5440" mục III.1.
 \RequirePackage{fix-cm}
@@ -16,7 +16,7 @@
 \usepackage{fancyhdr}
 \usepackage{xcolor}
 \usepackage[unicode,hidelinks,plainpages=false]{hyperref}
-\hypersetup{pdftitle={IT5440 -- Nhóm 7 -- BẢN NỘP NGÀY 14/12/2026},pdfauthor={Nhóm 7}}
+\hypersetup{pdftitle={IT5440 -- Nhóm M7 -- Đề tài 3TT},pdfauthor={Nhóm M7}}
 
 % --- Phông: Times New Roman nếu có, không thì TeX Gyre Termes (Overleaf, Linux) ---
 \IfFontExistsTF{Times New Roman}
@@ -96,8 +96,10 @@
 \tableofcontents
 \clearpage
 \endgroup
+\phantomsection\addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
 \clearpage
+\phantomsection\addcontentsline{toc}{chapter}{\listfigurename}
 \listoffigures
 \clearpage
 \input{front/viet-tat}

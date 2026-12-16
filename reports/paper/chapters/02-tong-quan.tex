@@ -27,6 +27,14 @@ Charoenwet và cộng sự đánh giá công cụ phân tích tĩnh trên các t
 
 Trong thử nghiệm chạy ngầm của AgenticSCR, kỹ sư bảo mật tại Atlassian xác nhận 54\% bình luận đủ điều kiện gửi cho lập trình viên. Đánh giá RovoDev Code Reviewer trong quy trình Bitbucket tại Atlassian ghi nhận 38,70\% bình luận có thay đổi mã tương ứng ở các bản cập nhật sau. Số đo thứ nhất dựa trên xác nhận của kỹ sư bảo mật, còn số đo thứ hai dựa trên thay đổi mã sau rà soát nói chung. Cả hai gợi ý cần theo dõi hành vi sau bình luận bên cạnh chất lượng kỹ thuật của cảnh báo \cite{charoenwet2026agenticscr,tantithamthavorn2026rovodev}.
 
+\subsection{Công cụ thương mại}
+\label{sec:thuong-mai}
+Một số sản phẩm đã đưa LLM vào bước phân loại cảnh báo. Semgrep công bố rằng trợ lý của họ đồng ý với đội nghiên cứu bảo mật ở 96\% cảnh báo thật nhưng chỉ 41\% cảnh báo sai, do được thiết kế thiên về giữ cảnh báo \cite{semgrep2025assistant}. Datadog cung cấp tính năng lọc cảnh báo sai và thử nghiệm trên OWASP Benchmark, nhưng bài giới thiệu không công bố tỉ lệ \cite{datadog2025filtering}. Đây là số liệu và mô tả do nhà cung cấp tự công bố, dùng để định vị đề tài, không dùng làm mốc so sánh.
+
+\subsection{Cách tìm tài liệu}
+\label{sec:tim-tai-lieu}
+Ngoài bốn bài báo được giao, nhóm tìm tài liệu ngày 07/11/2026 bằng công cụ tìm kiếm có AI hỗ trợ, theo bốn hướng: LLM lọc cảnh báo và rà soát bảo mật trên PR; phát hiện thông tin bí mật và phân tích khả năng chạm tới của thư viện; sinh luật, kiểm thử hồi quy và kiểm chứng bản vá; cách các bài công nghiệp đo hiệu quả triển khai. Các từ khóa gồm \emph{SAST false positives, software composition analysis, SBOM, secret detection, DevSecOps, CI/CD security gating, LLM vulnerability triage, taint analysis, source--sink--sanitizer, CWE, OWASP Top 10, security patch validation, alert fatigue}. Đây không phải một tổng quan có hệ thống: nhóm không ghi số bài qua từng bước lọc, nên việc không tìm thấy một công trình chưa chứng tỏ công trình đó không tồn tại.
+
 \section{Khoảng trống nghiên cứu}
 \label{sec:khoang-trong}
 Bảng~\ref{tab:khoang-trong} đối chiếu các phép đánh giá liên quan. Khoảng trống mà đề tài xem xét là ảnh hưởng của hai cách cung cấp ngữ cảnh trên cùng tập cảnh báo mới và mối liên hệ giữa chất lượng kỹ thuật với cách cảnh báo được xử lý trong quy trình PR.
@@ -47,7 +55,7 @@ RovoDev \cite{tantithamthavorn2026rovodev} & Bình luận rà soát mã. Đo tha
 \end{tabularx}
 \end{table}
 
-Tại \congtyZ{}, nhóm muốn biết việc lọc có tiết kiệm công rà soát mà vẫn giữ được cảnh báo thật trong giới hạn chấp nhận hay không. Nhóm quan sát hành động sau khi cảnh báo được hiển thị trong quy trình PR và đối chiếu hai cách cung cấp ngữ cảnh trên bộ kiểm thử có đáp án. Giữa hai phép đo này, nhóm còn đối chiếu từng cặp nhận định trên mã chưa có nhãn chuẩn. Hai cách có thể đề xuất thu gọn cùng số lượng cảnh báo nhưng chọn những cảnh báo khác nhau.
+Tại \congtyZ{}, nhóm muốn biết việc lọc có tiết kiệm công rà soát mà vẫn giữ được cảnh báo thật trong giới hạn chấp nhận hay không. Nhóm quan sát hành động sau khi cảnh báo được hiển thị trong quy trình PR và đối chiếu hai cách cung cấp ngữ cảnh trên bộ kiểm thử có đáp án. Giữa hai phép đo này, nhóm còn đối chiếu từng cặp nhận định trên mã nội bộ, rồi so với nhãn do người gán trên mẫu cảnh báo của hai đợt quét. Hai cách có thể đề xuất thu gọn cùng số lượng cảnh báo nhưng chọn những cảnh báo khác nhau.
 
 \section{Cơ sở lý thuyết}
 \label{sec:co-so}

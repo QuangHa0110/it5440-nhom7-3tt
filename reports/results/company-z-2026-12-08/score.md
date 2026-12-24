@@ -1,5 +1,7 @@
 # Kết quả chấm theo đáp án đã xác nhận
 
+> **Đính chính 24/12/2026:** Bộ dữ liệu này gồm 12 repo Java do nhóm tự tạo, có lỗi cài sẵn, không phải mã của công ty Z. Tên "công ty Z" trong tệp và thư mục là đặt nhầm. Số liệu ở đây không được dùng trong báo cáo và bài báo.
+
 Bộ dữ liệu: 12 repo, 48 PR, 306 vị trí (163 lỗi thật). A báo 306/306 vị trí ở lượt đầu.
 
 ## Lượt `run1`

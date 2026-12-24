@@ -1,5 +1,7 @@
 # Kết quả A, B, C trên bộ repo Java của công ty Z (12 repo, 48 PR)
 
+> **Đính chính 24/12/2026:** Bộ dữ liệu này gồm 12 repo Java do nhóm tự tạo, có lỗi cài sẵn, không phải mã của công ty Z. Tên "công ty Z" trong tệp và thư mục là đặt nhầm. Số liệu ở đây không được dùng trong báo cáo và bài báo.
+
 Số liệu lấy từ [`reports/results/company-z-2026-12-08/score.md`](../../../../reports/results/company-z-2026-12-08/score.md), do `python -m pr_triage.evaluation.company_z score` tổng hợp tự động từ kết quả chạy thô (không commit). Bảng từng cảnh báo kèm đáp án đã xác nhận và nhãn B, C nằm tại `alerts.tsv` cùng thư mục. Báo cáo trình bày theo mẫu đợt chạy của nhóm và bổ sung các chỉ số của proposal mục RQ2.
 
 > **Nguồn dữ liệu:** 12 repo Java của công ty Z (lưu cục bộ tại `data/company/repos/`, không commit lên repo công khai), trong đó mỗi vị trí công cụ quét báo đã được xác nhận là lỗi thật hay cảnh báo sai trước khi chạy B và C. **Mã nguồn thuộc công ty Z, không phải mã nguồn mở.** Số liệu tại đây đo năng lực phân loại của B và C trên tập có đáp án đã xác nhận; không dùng để đo tỉ lệ cảnh báo sai nền tự nhiên hay hành vi xử lý của lập trình viên tại công ty Z.

@@ -1,5 +1,7 @@
 # Hồ sơ kiểm thử — Bộ repo Java của công ty Z (P20)
 
+> **Đính chính 24/12/2026:** Bộ dữ liệu này gồm 12 repo Java do nhóm tự tạo, có lỗi cài sẵn, không phải mã của công ty Z. Tên "công ty Z" trong tệp và thư mục là đặt nhầm. Số liệu ở đây không được dùng trong báo cáo và bài báo.
+
 Đánh giá A, B, C hai lượt độc lập trên **12 repo Java (48 PR)** của công ty Z (kế hoạch P20: 6 repo đợt đầu ngày 2026-12-08 và 6 repo bổ sung ngày 2026-12-10 theo cùng cấu hình và bộ luật khóa `p/default`). Đáp án được xác nhận trước khi chạy B và C; cấu hình công cụ khóa bằng tag `company-z-freeze-1-public` (xem mục 1 của [kết quả](results/ket-qua-cong-ty-z.md)). **Mã nguồn lưu cục bộ ngoài Git, không phải mã nguồn mở.**
 
 | Mục | Kết luận |

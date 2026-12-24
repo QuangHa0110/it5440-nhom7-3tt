@@ -1,5 +1,7 @@
 # Kết quả một ngày quét tại công ty Z mô phỏng — Trinq
 
+> **Ghi chú 24/12/2026:** Sáu repo này do nhóm tự tạo để mô phỏng, không phải mã của công ty Z. Số liệu ở đây không được dùng trong báo cáo và bài báo.
+
 ## 1. Thông tin đợt chạy
 
 - Người chạy: Trinq, với trợ lý Codex. Đợt chính thức ngày 08/12/2026 từ 14:18:40 đến 14:23:03 (UTC+7).
